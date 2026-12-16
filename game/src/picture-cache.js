@@ -1,6 +1,7 @@
 // Paints a tide's two pictures once into off-screen canvases; each frame then only copies them.
 import { SCENE_W, SCENE_H } from './config.js';
 import { paintScene } from './props/paint-prop.js';
+import { finishPicture } from './picture-finish.js';
 
 function paintToCanvas(props, scale) {
   const canvas = document.createElement('canvas');
@@ -12,6 +13,7 @@ function paintToCanvas(props, scale) {
   ctx.rect(0, 0, SCENE_W, SCENE_H);
   ctx.clip();
   paintScene(ctx, props);
+  finishPicture(canvas);
   return canvas;
 }
 

@@ -1,6 +1,7 @@
 // The marks drawn on the pictures: a stamped gold ring with its find number, a red LOST tag where the
 // tide took a change, the flare's beacon, a miss cross, a splash, and the twin cursor.
 import { COLORS, FONT_UI } from './config.js';
+import { KIND_LABELS } from './change-codex.js';
 
 export function drawFoundRing(ctx, spot, order, age) {
   const pop = age < 0.35 ? 1 + 0.6 * (1 - age / 0.35) ** 2 : 1;
@@ -38,6 +39,31 @@ export function drawFoundRing(ctx, spot, order, age) {
   ctx.restore();
 }
 
+// The find pop-up: the points the find earned and the kind of change it was, rising off the ring and
+// fading over 1.4 s.
+export function drawFindPopup(ctx, spot, entry, age) {
+  if (age >= 1.4 || !entry.points) return;
+  const alpha = age < 1 ? 1 : 1 - (age - 1) / 0.4;
+  const y = spot.y - spot.r - 16 - 26 * Math.min(1, age / 0.5);
+  const text = `+${entry.points}  ${KIND_LABELS[entry.d.kind]}`;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `800 15px ${FONT_UI}`;
+  const w = ctx.measureText(text).width + 22;
+  const x = Math.max(4, Math.min(596 - w, spot.x - w / 2));
+  ctx.fillStyle = '#1d5a33';
+  ctx.beginPath();
+  ctx.roundRect(x, y - 15, w, 26, 13);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.found;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + 11, y - 1);
+  ctx.restore();
+}
+
 export function drawLostTag(ctx, spot) {
   ctx.save();
   ctx.setLineDash([6, 4]);
@@ -47,13 +73,13 @@ export function drawLostTag(ctx, spot) {
   ctx.arc(spot.x, spot.y, spot.r, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.font = `800 13px ${FONT_UI}`;
-  const w = ctx.measureText('LOST').width + 12;
-  ctx.fillStyle = COLORS.lost;
-  ctx.fillRect(spot.x - w / 2, spot.y - spot.r - 20, w, 18);
+  ctx.font = `800 11px ${FONT_UI}`;
+  const w = ctx.measureText('LOST').width + 10;
+  ctx.fillStyle = 'rgba(199,55,47,0.85)';
+  ctx.fillRect(spot.x - w / 2, spot.y - spot.r - 15, w, 14);
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
-  ctx.fillText('LOST', spot.x, spot.y - spot.r - 6);
+  ctx.fillText('LOST', spot.x, spot.y - spot.r - 4);
   ctx.restore();
 }
 

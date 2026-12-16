@@ -3,7 +3,7 @@
 import { PANELS, SCENE_W, SCENE_H, COLORS, FONT_UI } from './config.js';
 import { cachedPictures } from './picture-cache.js';
 import { drawWater, drawRungMarks } from './tide-water.js';
-import { drawFoundRing, drawLostTag, drawFlare, drawMiss, drawSplash, drawTwinCursor } from './find-marker.js';
+import { drawFoundRing, drawFindPopup, drawLostTag, drawFlare, drawMiss, drawSplash, drawTwinCursor } from './find-marker.js';
 import { roundRect } from './props/shapes.js';
 
 // A moved change sits at its old place on the left and its new place on the right.
@@ -50,6 +50,9 @@ export function drawPanels(ctx, hunt, view) {
       if (e.status === 'found') drawFoundRing(ctx, spotFor(e, side), e.order, hunt.elapsed - e.at);
       else if (e.status === 'lost') drawLostTag(ctx, spotFor(e, side));
       else if (view.reveal) drawRevealed(ctx, spotFor(e, side));
+    }
+    if (side === 'right') {
+      for (const e of hunt.ledger.entries) if (e.status === 'found') drawFindPopup(ctx, spotFor(e, side), e, hunt.elapsed - e.at);
     }
     if (hunt.flare) drawFlare(ctx, spotFor(hunt.flare.entry, side), view.time);
     for (const m of hunt.marks) (m.type === 'miss' ? drawMiss : drawSplash)(ctx, m);

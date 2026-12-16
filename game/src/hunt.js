@@ -91,7 +91,8 @@ export function clickHunt(hunt, x, y) {
   }
   markFound(hunt.ledger, entry, hunt.elapsed);
   hunt.streak += 1;
-  hunt.score += pointsForFind(hunt.streak);
+  entry.points = pointsForFind(hunt.streak);
+  hunt.score += entry.points;
   emit(hunt, 'found', { entry, streak: hunt.streak });
   if (hunt.streak >= TIDE.streakToPushBack) {
     const from = hunt.tide.rung;

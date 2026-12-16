@@ -12,7 +12,7 @@ export const SHOT_SCRIPTS = {
   hunt: {
     tide: 22,
     cursor: { x: 356, y: 300 },
-    steps: [[2, 'find', 0], [4, 'find', 1], [6, 'miss', 190, 150], [8.5, 'find', 2], [11, 'find', 8], [13.5, 'find', 9], [18.6, 'flare'], [20.4, 'end']],
+    steps: [[2, 'find', 0], [4, 'find', 1], [6, 'miss', 190, 150], [8.5, 'find', 2], [11, 'find', 8], [13.5, 'find', 9], [18.6, 'flare'], [19.8, 'find', 6], [20.4, 'end']],
   },
   // The salt racks, the moment three finds in a row push the water back.
   pushback: {
