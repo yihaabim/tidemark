@@ -1,9 +1,10 @@
-// Which screen is up (tide table, hunt, report) and what each click and key does on it.
-import { SETS, SCENE_W, SCENE_H } from './config.js';
+// Which screen is up (coast atlas, hunt, report) and what each click and key does on it.
+import { SCENE_W, SCENE_H } from './config.js';
+import { TIDES } from './tide-atlas.js';
 import { buildTwin } from './twin-pictures.js';
 import { createHunt, updateHunt, clickHunt, flareHunt, takeEvents } from './hunt.js';
 import { pointToScene } from './picture-panels.js';
-import { cardAt } from './screens/tide-table.js';
+import { cardAt, onPreview } from './screens/coast-atlas.js';
 import { starsFor } from './score-keeper.js';
 import { playEventSound, toggleMute } from './sound-board.js';
 
@@ -25,17 +26,24 @@ function saveBest(best) {
   }
 }
 
+// Each tide's twin pictures are built the first time something asks for them, not all 48 at load.
+export function twinOf(flow, index) {
+  flow.twins[index] ??= buildTwin(TIDES[index]);
+  return flow.twins[index];
+}
+
 export function createFlow() {
-  const twins = SETS.map(buildTwin);
+  const twins = new Array(TIDES.length).fill(null);
   return { mode: 'table', twins, hunt: null, focus: 0, paused: false, cursor: { x: SCENE_W / 2, y: SCENE_H / 2 }, best: loadBest(), status: '' };
 }
 
 export function startSet(flow, index) {
-  flow.hunt = createHunt(flow.twins[index]);
+  flow.hunt = createHunt(twinOf(flow, index));
   flow.focus = index;
   flow.mode = 'hunt';
   flow.paused = false;
-  flow.status = `Tide ${index + 1}: ${SETS[index].name}. Find the changes before the water covers them.`;
+  const tide = TIDES[index];
+  flow.status = `Tide ${tide.number} of ${TIDES.length}, ${tide.coast.name}. Find the changes before the water covers them.`;
 }
 
 function recordEnd(flow) {
@@ -72,6 +80,7 @@ export function pointerClick(flow, x, y) {
   if (flow.mode === 'table') {
     const i = cardAt(x, y);
     if (i >= 0) startSet(flow, i);
+    else if (onPreview(x, y)) startSet(flow, flow.focus);
     return;
   }
   if (flow.mode !== 'hunt' || flow.paused) return;
@@ -87,15 +96,22 @@ export function keyAction(flow, action, fast) {
     flow.mode = 'table';
     return;
   }
-  if (action.startsWith('set')) return startSet(flow, Number(action.slice(3)) - 1);
+  const n = TIDES.length;
+  if (action.startsWith('coast')) {
+    flow.mode = 'table';
+    flow.focus = (Number(action.slice(5)) - 1) * 12;
+    return;
+  }
   if (flow.mode === 'table') {
-    if (action === 'left') flow.focus = (flow.focus + SETS.length - 1) % SETS.length;
-    if (action === 'right') flow.focus = (flow.focus + 1) % SETS.length;
+    if (action === 'left') flow.focus = (flow.focus + n - 1) % n;
+    if (action === 'right') flow.focus = (flow.focus + 1) % n;
+    if (action === 'up') flow.focus = (flow.focus + n - 12) % n;
+    if (action === 'down') flow.focus = (flow.focus + 12) % n;
     if (action === 'mark') startSet(flow, flow.focus);
     return;
   }
   if (action === 'restart') return startSet(flow, flow.focus);
-  if (action === 'next') return startSet(flow, (flow.focus + 1) % SETS.length);
+  if (action === 'next') return startSet(flow, (flow.focus + 1) % n);
   if (flow.mode !== 'hunt') return;
   if (action === 'pause') flow.paused = !flow.paused;
   if (flow.paused) return;

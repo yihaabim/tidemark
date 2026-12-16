@@ -13,6 +13,6 @@ export function drawPauseCard(ctx) {
   font(ctx, 32, 800);
   ctx.fillText('PAUSED', 640, 352);
   font(ctx, 17, 600);
-  ctx.fillText('The tide waits. P to go on, T for the tide table.', 640, 392);
+  ctx.fillText('The tide waits. P to go on, T for the coast atlas.', 640, 392);
   ctx.textAlign = 'left';
 }

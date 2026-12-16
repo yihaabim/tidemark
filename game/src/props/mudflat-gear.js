@@ -26,6 +26,7 @@ function boat(ctx, p, w, h) {
   ctx.fill();
   outline(ctx, shade(p.hull, -0.5), 2);
   line(ctx, w * 0.03, deck + (h - deck) * 0.3, w * 0.97, deck + (h - deck) * 0.2, p.stripe ?? '#ffffff', 3);
+  if (p.twinStripe) line(ctx, w * 0.1, deck + (h - deck) * 0.55, w * 0.9, deck + (h - deck) * 0.47, p.stripe ?? '#ffffff', 3);
   if (p.eye) {
     fillCircle(ctx, w * 0.86, deck + (h - deck) * 0.45, 4, '#ffffff');
     fillCircle(ctx, w * 0.865, deck + (h - deck) * 0.45, 2, '#1d2b3a');

@@ -1,4 +1,4 @@
-// Layout and the tide table: every number the HUD and the tide-table screen print comes from here.
+// Layout and the tide rules: every number the HUD and the coast atlas print about the tide comes from here.
 
 export const VIEW_W = 1280;
 export const VIEW_H = 800;
@@ -12,7 +12,7 @@ export const PANELS = {
   right: { x: 650, y: 98, w: SCENE_W, h: SCENE_H, label: 'AFTER — FIND THE CHANGES' },
 };
 
-// The tide climbs in rungs: rung 0 leaves a thin channel, rung 8 is high water and ends the set.
+// The tide climbs in rungs: rung 0 leaves a thin channel, rung 8 is high water and ends the tide.
 export const TIDE = {
   rungs: 8,
   rungHeight: 30,
@@ -26,37 +26,6 @@ export const TIDE = {
 export const FIND_POINTS = 100;
 export const STREAK_POINTS = 50;
 export const DRY_RUNG_POINTS = 25;
-
-// The three sets raise the difficulty: more changes, a faster tide and new kinds of change.
-export const SETS = [
-  {
-    id: 'stilt-market',
-    number: 1,
-    name: 'Stilt Market',
-    hour: 'Morning ebb',
-    rungSeconds: 15,
-    kinds: ['recoloured', 'removed', 'added'],
-    newKinds: ['recoloured', 'removed', 'added'],
-  },
-  {
-    id: 'boatyard',
-    number: 2,
-    name: 'Mudflat Boatyard',
-    hour: 'Noon neap tide',
-    rungSeconds: 12,
-    kinds: ['recoloured', 'removed', 'added', 'moved', 'flipped'],
-    newKinds: ['moved', 'flipped'],
-  },
-  {
-    id: 'salt-racks',
-    number: 3,
-    name: 'Salt-Fish Racks',
-    hour: 'Spring tide, late sun',
-    rungSeconds: 9,
-    kinds: ['recoloured', 'removed', 'added', 'moved', 'flipped', 'resized', 'counted'],
-    newKinds: ['resized', 'counted'],
-  },
-];
 
 export const FONT_UI = 'Inter, "Segoe UI", Arial, sans-serif';
 export const FONT_TITLE = 'Georgia, "DejaVu Serif", serif';

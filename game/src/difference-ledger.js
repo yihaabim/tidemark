@@ -1,4 +1,4 @@
-// The ledger of one set's differences: each is hidden, found (with the order it was found in) or lost
+// The ledger of one tide's differences: each is hidden, found (with the order it was found in) or lost
 // to the tide (with the second it went under).
 import { waterlineY } from './tide-clock.js';
 

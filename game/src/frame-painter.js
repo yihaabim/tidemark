@@ -1,10 +1,11 @@
-// Paints one whole frame for the current screen: the sandy backdrop, then the tide table, or the hunt
+// Paints one whole frame for the current screen: the sandy backdrop, then the coast atlas, or the hunt
 // (HUD, both pictures, banner, found log) with the pause card or the tide report on top.
 import { VIEW_W, VIEW_H } from './config.js';
 import { drawHud, drawBanner } from './hud.js';
 import { drawPanels } from './picture-panels.js';
 import { drawFoundLog } from './found-log.js';
-import { drawTideTable } from './screens/tide-table.js';
+import { drawCoastAtlas } from './screens/coast-atlas.js';
+import { twinOf } from './screen-flow.js';
 import { drawTideReport } from './screens/tide-report.js';
 import { drawPauseCard } from './screens/pause-card.js';
 
@@ -19,7 +20,7 @@ function drawBackdrop(ctx) {
 export function paintFrame(ctx, flow, view) {
   drawBackdrop(ctx);
   if (flow.mode === 'table') {
-    drawTideTable(ctx, flow.twins, view.best ?? flow.best, flow.focus, view.pictureScale);
+    drawCoastAtlas(ctx, (i) => twinOf(flow, i), view.best ?? flow.best, flow.focus, view.pictureScale);
     return;
   }
   const hunt = flow.hunt;

@@ -1,5 +1,5 @@
 // The tide: it climbs one rung every few seconds; wrong clicks feed its clock, a flare lifts it a rung,
-// and three finds in a row push it back a rung. Rung 8 is high water and ends the set.
+// and three finds in a row push it back a rung. Rung 8 is high water and ends the tide.
 import { TIDE } from './config.js';
 
 export function createTide(rungSeconds) {

@@ -1,16 +1,8 @@
-// The seven kinds of change a right-hand picture can hide, and how each one rewrites the left picture.
-// A difference names its kind, the prop it touches and a line of narration for the found log.
+// How each of the 12 kinds of change rewrites the left picture into the right one, and where a click
+// finds it. A difference names its kind, the prop(s) it touches and a line of narration for the log.
 import { propCentre } from './props/paint-prop.js';
 
-export const KIND_LABELS = {
-  recoloured: 'RECOLOURED',
-  removed: 'REMOVED',
-  added: 'ADDED',
-  moved: 'MOVED',
-  flipped: 'FLIPPED',
-  resized: 'RESIZED',
-  counted: 'COUNT CHANGED',
-};
+export { KIND_LABELS } from './change-codex.js';
 
 const REWRITE = {
   recoloured: (prop, d) => Object.assign(prop, d.set),
@@ -19,7 +11,20 @@ const REWRITE = {
   moved: (prop, d) => { prop.x += d.dx ?? 0; prop.y += d.dy ?? 0; },
   flipped: (prop) => { prop.flip = !prop.flip; },
   resized: (prop, d) => { prop.scale = (prop.scale ?? 1) * d.scale; },
+  reworded: (prop, d) => Object.assign(prop, d.set),
+  lit: (prop, d) => Object.assign(prop, d.set),
+  opened: (prop, d) => Object.assign(prop, d.set),
+  patterned: (prop, d) => Object.assign(prop, d.set),
 };
+
+// Two props trade one property (a shirt, a hull colour): both places count as the find.
+function swap(byId, d) {
+  const [a, b] = d.targets.map((id) => byId.get(id));
+  if (!a || !b) throw new Error(`difference ${d.id} swaps a missing prop`);
+  const keep = a[d.key];
+  a[d.key] = b[d.key];
+  b[d.key] = keep;
+}
 
 function cloneProp(prop) {
   const copy = { ...prop };
@@ -37,6 +42,10 @@ export function applyDifferences(props, differences) {
       right.splice(index < 0 ? right.length : index, 0, { ...d.add, id: d.id });
       continue;
     }
+    if (d.kind === 'swapped') {
+      swap(byId, d);
+      continue;
+    }
     const prop = byId.get(d.target);
     if (!prop) throw new Error(`difference ${d.id} targets missing prop ${d.target}`);
     REWRITE[d.kind](prop, d);
@@ -48,8 +57,13 @@ const clampRadius = (r) => Math.max(18, Math.min(44, r + 8));
 
 // Where a click finds each difference: one spot, or two for a moved prop (where it was and where it went).
 export function differenceSpots(leftProps, rightProps, d) {
+  if (d.hits) return d.hits.map((h) => ({ x: h.x, y: h.y, r: h.r }));
   if (d.hit) return [{ x: d.hit.x, y: d.hit.y, r: d.hit.r }];
   const find = (list, id) => list.find((p) => p.id === id);
+  if (d.kind === 'swapped') return d.targets.map((id) => {
+    const c = propCentre(find(rightProps, id));
+    return { x: c.x, y: c.y, r: clampRadius(c.r) };
+  });
   if (d.kind === 'added') {
     const c = propCentre(find(rightProps, d.id));
     return [{ x: c.x, y: c.y, r: clampRadius(c.r) }];

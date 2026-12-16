@@ -1,41 +1,42 @@
 // The screenshot states, played through the real rules: each script is a timed list of finds, misses and
 // flares fed to the hunt at a fixed step, so every capture is the same on every run.
-import { SETS } from './config.js';
+import { TIDES } from './tide-atlas.js';
 import { buildTwin } from './twin-pictures.js';
 import { createHunt, updateHunt, clickHunt, flareHunt } from './hunt.js';
 
 const STEP = 0.05;
 
+// Each 'find' names a change by its place in the tide's plan (0 = the first change the planner chose).
 export const SHOT_SCRIPTS = {
-  // Cover: the boatyard mid-hunt, a flare burning on the anchor, the crab already lost to the tide.
+  // Cover: tide 22, the boatyard with all twelve kinds in play, mid-hunt, a flare burning, the mud going under.
   hunt: {
-    set: 2,
+    tide: 22,
     cursor: { x: 356, y: 300 },
-    steps: [[2, 'find', 'b-kite'], [4, 'find', 'b-flag'], [6, 'miss', 190, 150], [9.5, 'find', 'b-boat'], [11, 'find', 'b-shutters'], [14, 'flare'], [15.4, 'end']],
+    steps: [[2, 'find', 0], [4, 'find', 1], [6, 'miss', 190, 150], [8.5, 'find', 2], [11, 'find', 8], [13.5, 'find', 9], [18.6, 'flare'], [20.4, 'end']],
   },
-  // The salt racks on a spring tide, the moment three finds in a row push the water back.
+  // The salt racks, the moment three finds in a row push the water back.
   pushback: {
-    set: 3,
+    tide: 34,
     cursor: { x: 372, y: 430 },
-    steps: [[1, 'find', 's-sun'], [2.5, 'find', 's-kite'], [4.5, 'miss', 120, 60], [7, 'find', 's-roof'], [10, 'find', 's-cat'], [16, 'find', 's-hat'], [16.6, 'end']],
+    steps: [[1, 'find', 6], [2.5, 'find', 7], [4.5, 'miss', 120, 60], [7, 'find', 9], [10, 'find', 1], [14, 'find', 0], [14.6, 'end']],
   },
-  // The stilt market played to its end, for the tide report.
+  // The stilt market's tide 11 played to its end, for the tide report.
   report: {
-    set: 1,
+    tide: 11,
     cursor: null,
-    steps: [[3, 'find', 'm-awning'], [6, 'find', 'm-gull'], [9, 'find', 'm-shirt'], [14, 'find', 'm-pot'], [19, 'find', 'm-door'], [21, 'miss', 300, 80], [27, 'miss', 520, 230], [50, 'find', 'm-bucket'], [50.5, 'end']],
+    steps: [[3, 'find', 4], [6, 'find', 5], [9, 'find', 6], [12, 'find', 7], [15, 'find', 8], [18, 'miss', 300, 80], [22, 'find', 10], [26, 'miss', 520, 230], [30, 'find', 12], [34, 'find', 11], [53.5, 'end']],
   },
 };
 
-function spotOf(hunt, id) {
-  const e = hunt.ledger.entries.find((x) => x.d.id === id);
-  if (!e) throw new Error(`shot script names unknown difference ${id}`);
+function spotOf(hunt, k) {
+  const e = hunt.ledger.entries[k];
+  if (!e) throw new Error(`shot script names change ${k}, which this tide does not have`);
   return e.d.spots[0];
 }
 
 export function playShotScript(name) {
   const script = SHOT_SCRIPTS[name];
-  const hunt = createHunt(buildTwin(SETS[script.set - 1]));
+  const hunt = createHunt(buildTwin(TIDES[script.tide - 1]));
   let t = 0;
   for (const [at, action, a, b] of script.steps) {
     while (t + STEP <= at + 1e-9) {

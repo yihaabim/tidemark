@@ -4,7 +4,7 @@ const KEY_ACTIONS = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
   ' ': 'mark', Enter: 'mark', h: 'flare', H: 'flare', p: 'pause', P: 'pause', Escape: 'pause',
   r: 'restart', R: 'restart', n: 'next', N: 'next', t: 'table', T: 'table', m: 'mute', M: 'mute',
-  1: 'set1', 2: 'set2', 3: 'set3',
+  1: 'coast1', 2: 'coast2', 3: 'coast3', 4: 'coast4',
 };
 
 export function bindInput(canvas, toView, handlers) {

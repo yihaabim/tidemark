@@ -1,25 +1,30 @@
-// The bottom strip: which set and how hard, the narrated log of every find and every loss, and the rules
+// The bottom strip: which tide of the atlas and how hard, the narrated log of every find and every loss, and the rules
 // with their numbers.
 import { TIDE, COLORS } from './config.js';
-import { KIND_LABELS } from './difference-kinds.js';
+import { KIND_LABELS, CHANGE_KINDS } from './change-codex.js';
+import { TIDES } from './tide-atlas.js';
 import { font, fitText, pill, wrapLines } from './canvas-text.js';
 import { rungThatCovers } from './report-diagnosis.js';
 
 function drawSetLine(ctx, hunt) {
   const set = hunt.set;
   let x = 30;
-  x += pill(ctx, `SET ${set.number} OF 3`, x, 652, 28, '#123a4f', '#ffffff', 16) + 10;
+  x += pill(ctx, `TIDE ${set.number} OF ${TIDES.length}`, x, 652, 28, '#123a4f', '#ffffff', 16) + 10;
+  x += pill(ctx, `COAST ${set.coast.numeral}`, x, 652, 28, '#9a2f1d', '#ffffff', 16) + 10;
+  // The kinds this tide hides: the new ones as gold pills, the rest as a count, so the line never overflows.
+  const fresh = set.inCoast > 1 ? set.newKinds : [];
+  const pills = [...fresh.map((k) => `NEW ${KIND_LABELS[k]}`), `${set.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
   font(ctx, 12, 800);
-  const pillsW = set.kinds.reduce((w, k) => w + ctx.measureText(KIND_LABELS[k]).width + 19.8 + 5, 0);
+  const pillsW = pills.reduce((w, label) => w + ctx.measureText(label).width + 20 + 5, 0);
   const name = `${set.name} · ${set.hour} · ${hunt.ledger.entries.length} changes · tide every ${set.rungSeconds} s`;
   ctx.fillStyle = '#123a4f';
   const used = fitText(ctx, name, x, 672, 1250 - x - pillsW - 12, 18, 800);
   font(ctx, used, 800);
-  x += ctx.measureText(name).width + 12;
-  for (const kind of set.kinds) {
-    const isNew = set.newKinds.includes(kind) && set.number > 1;
-    x += pill(ctx, KIND_LABELS[kind], x, 655, 22, isNew ? '#ffc83d' : 'rgba(18,58,79,0.12)', '#123a4f', 12, 800) + 5;
-  }
+  x = Math.max(x + ctx.measureText(name).width + 12, 1250 - pillsW);
+  pills.forEach((label, i) => {
+    const isNew = i < fresh.length;
+    x += pill(ctx, label, x, 655, 22, isNew ? '#ffc83d' : 'rgba(18,58,79,0.12)', '#123a4f', 12, 800) + 5;
+  });
 }
 
 function drawLog(ctx, hunt) {
@@ -53,7 +58,7 @@ function drawRules(ctx) {
     ['H  FLARE', 'lights the lowest change, tide +1 rung'],
     ['WRONG CLICK', `tide +${TIDE.wrongClickSeconds} s`],
     [`${TIDE.streakToPushBack} IN A ROW`, 'tide −1 rung'],
-    ['P / T', 'pause / tide table'],
+    ['P / T', 'pause / coast atlas'],
   ];
   let size = 15;
   const widthAt = (s) => rules.reduce((w, [key, what]) => {

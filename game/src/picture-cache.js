@@ -1,4 +1,4 @@
-// Paints a set's two pictures once into off-screen canvases; each frame then only copies them.
+// Paints a tide's two pictures once into off-screen canvases; each frame then only copies them.
 import { SCENE_W, SCENE_H } from './config.js';
 import { paintScene } from './props/paint-prop.js';
 
@@ -21,4 +21,13 @@ export function cachedPictures(twin, scale) {
   const key = `${twin.set.id}@${scale}`;
   if (!cache.has(key)) cache.set(key, { left: paintToCanvas(twin.leftProps, scale), right: paintToCanvas(twin.rightProps, scale) });
   return cache.get(key);
+}
+
+// The atlas thumbnails: only the left picture, painted once at the small size the atlas shows it.
+const thumbs = new Map();
+
+export function cachedThumb(twin, scale) {
+  const key = `${twin.set.id}@${scale}`;
+  if (!thumbs.has(key)) thumbs.set(key, paintToCanvas(twin.leftProps, scale));
+  return thumbs.get(key);
 }

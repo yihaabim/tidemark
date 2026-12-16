@@ -54,19 +54,13 @@ function stiltHouse(ctx, p, w, h) {
   }
   ctx.restore();
   line(ctx, -6, roofH + 2, w + 6, roofH + 2, shade(p.roof, -0.45), 3);
-  // Windows with shutters, and the door.
-  const winCount = p.windows ?? 2;
-  const doorW = Math.min(30, w * 0.22);
-  const doorX = p.doorLeft ? 14 : w - doorW - 14;
-  const slots = [];
-  for (let i = 0; i < winCount; i++) slots.push(p.doorLeft ? doorX + doorW + 12 + i * 40 : 14 + i * 40);
-  for (const wx of slots) {
-    if (wx + 30 > w - 6) continue;
-    const wy = wallTop + wallH * 0.22;
+  // Windows with shutters, and the door; houseParts places them, so the planner aims at the same spots.
+  const parts = houseParts(p);
+  for (const [i, { x: wx, y: wy }] of parts.windows.entries()) {
     ctx.fillStyle = p.shutter;
     ctx.fillRect(wx - 7, wy - 2, 7, 26);
     ctx.fillRect(wx + 26, wy - 2, 7, 26);
-    ctx.fillStyle = '#ffe9a8';
+    ctx.fillStyle = (p.dark ?? []).includes(i) ? '#34475a' : '#ffe9a8';
     ctx.fillRect(wx, wy, 26, 22);
     ctx.strokeStyle = shade(p.wall, -0.5);
     ctx.lineWidth = 2;
@@ -74,11 +68,36 @@ function stiltHouse(ctx, p, w, h) {
     line(ctx, wx + 13, wy, wx + 13, wy + 22, shade(p.wall, -0.5), 1.5);
     line(ctx, wx, wy + 11, wx + 26, wy + 11, shade(p.wall, -0.5), 1.5);
   }
+  const d = parts.door;
+  if (p.doorOpen) {
+    ctx.fillStyle = '#2a1d14';
+    roundRect(ctx, d.x, d.y, d.w, d.h, 6);
+    ctx.fill();
+    fillPoly(ctx, [d.x, d.y + 1, d.x + d.w * 0.4, d.y + 7, d.x + d.w * 0.4, d.y + d.h - 5, d.x, d.y + d.h], p.door);
+    outline(ctx, shade(p.door, -0.5), 1.5);
+    return;
+  }
   ctx.fillStyle = p.door;
-  roundRect(ctx, doorX, wallTop + wallH * 0.3, doorW, wallH * 0.7, 6);
+  roundRect(ctx, d.x, d.y, d.w, d.h, 6);
   ctx.fill();
   outline(ctx, shade(p.door, -0.5), 1.5);
-  fillCircle(ctx, doorX + doorW - 7, wallTop + wallH * 0.68, 2, '#f2d16b');
+  fillCircle(ctx, d.x + d.w - 7, d.y + d.h * 0.54, 2, '#f2d16b');
+}
+
+// Where a stilt house's windows and door sit, in the house's own box: shared by the drawer and the
+// change planner, so a planned "the door was left open" is clicked exactly where it is painted.
+export function houseParts(p) {
+  const bodyH = p.h * (p.bodyShare ?? 0.55);
+  const roofH = bodyH * 0.42;
+  const wallH = bodyH - roofH;
+  const doorW = Math.min(30, p.w * 0.22);
+  const doorX = p.doorLeft ? 14 : p.w - doorW - 14;
+  const windows = [];
+  for (let i = 0; i < (p.windows ?? 2); i++) {
+    const x = p.doorLeft ? doorX + doorW + 12 + i * 40 : 14 + i * 40;
+    if (x + 30 <= p.w - 6) windows.push({ x, y: roofH + wallH * 0.22, w: 26, h: 22 });
+  }
+  return { roofH, bodyH, windows, door: { x: doorX, y: roofH + wallH * 0.3, w: doorW, h: wallH * 0.7 } };
 }
 
 function boardwalk(ctx, p, w, h) {
@@ -110,7 +129,7 @@ function stall(ctx, p, w, h) {
   const awningH = h * 0.32;
   line(ctx, 6, awningH, 6, h, '#5e4128', 4);
   line(ctx, w - 6, awningH, w - 6, h, '#5e4128', 4);
-  const n = 7;
+  const n = p.stripeCount ?? 7;
   for (let i = 0; i < n; i++) {
     const x0 = (i * w) / n;
     fillPoly(ctx, [x0, 0, x0 + w / n, 0, x0 + w / n, awningH, x0, awningH], p.stripes[i % 2]);
@@ -231,4 +250,15 @@ function bell(ctx, p, w, h) {
   fillCircle(ctx, w / 2, h * 0.58, 3, '#6b4a1c');
 }
 
-export const STILT_VILLAGE = { stiltHouse, boardwalk, ladder, stall, sign, laundry, bunting, flagpole, flowerPot, person, cat, bell };
+// A lamp on a post along the boardwalk; unlit it is a dark glass box.
+function lantern(ctx, p, w, h) {
+  line(ctx, w / 2, h * 0.3, w / 2, h, '#4a3b2c', 3);
+  line(ctx, w / 2, h * 0.3, w * 0.85, h * 0.3, '#4a3b2c', 2);
+  if (p.lit !== false) fillCircle(ctx, w * 0.85, h * 0.45, w * 0.55, 'rgba(255,214,120,0.35)');
+  roundRect(ctx, w * 0.62, h * 0.3, w * 0.46, h * 0.28, 3);
+  ctx.fillStyle = p.lit === false ? '#3a4652' : '#ffd36a';
+  ctx.fill();
+  outline(ctx, p.color ?? '#7a2d1c', 2);
+}
+
+export const STILT_VILLAGE = { stiltHouse, boardwalk, ladder, stall, sign, laundry, bunting, flagpole, flowerPot, person, cat, bell, lantern };

@@ -6,10 +6,17 @@ import { remainingCount } from './hunt.js';
 import { clock } from './report-diagnosis.js';
 import { font, fitText } from './canvas-text.js';
 import { roundRect } from './props/shapes.js';
+import { ATLAS_TOTALS } from './tide-atlas.js';
+import { CHANGE_KINDS } from './change-codex.js';
 
 export function drawTitleBlock(ctx) {
   ctx.fillStyle = '#123a4f';
-  fitText(ctx, 'TIDEMARK', 30, 46, 300, 40, 800, FONT_TITLE);
+  fitText(ctx, 'TIDEMARK', 30, 46, 260, 40, 800, FONT_TITLE);
+  // Where this tide sits in the whole game, counted from the atlas and the codex.
+  ctx.fillStyle = '#365066';
+  font(ctx, 13, 800);
+  ctx.fillText(`${ATLAS_TOTALS.coasts} coasts · ${ATLAS_TOTALS.tides} tides`, 306, 28);
+  ctx.fillText(`${ATLAS_TOTALS.changes} changes · ${CHANGE_KINDS.length} kinds`, 306, 46);
   ctx.fillStyle = '#9a2f1d';
   fitText(ctx, 'The tide is coming in: every change it covers is lost.', 30, 75, 470, 18, 700);
 }
