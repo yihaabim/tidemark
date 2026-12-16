@@ -6,6 +6,7 @@ import { candidatesFor } from './change-candidates.js';
 import { applyDifferences, differenceSpots } from './difference-kinds.js';
 import { fairnessProblem, zoneOfChange, quotas } from './fair-change-rules.js';
 import { shuffle } from './coasts/row-packer.js';
+import { TIDES_PER_COAST } from './tide-atlas.js';
 
 const overlaps = (a, b, pad = 4) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
 
@@ -39,6 +40,16 @@ function addCandidates(props, rng) {
   return out;
 }
 
+// How big the thing a change touches is, in pixels across: a flower pot is fine work, a hull is not.
+function sizeOf(c, byId) {
+  if (c.add) return Math.sqrt(c.add.w * c.add.h);
+  const ids = c.targets ?? [c.target];
+  const sizes = ids.map((id) => byId[id]).filter(Boolean).map((p) => Math.sqrt(p.w * p.h * (p.scale ?? 1) ** 2));
+  const size = sizes.length ? Math.max(...sizes) : 60;
+  // Parts of a big thing (a window, a door number, a bow plate) are as fine as the part, not the whole.
+  return ['counted', 'numbered', 'opened', 'lit', 'reworded', 'missing', 'extra', 'tilted'].includes(c.kind) ? Math.min(size, 40) : size;
+}
+
 function withSpots(props, candidate) {
   const probe = { ...candidate, id: 'probe' };
   const right = applyDifferences(props, [probe]);
@@ -47,9 +58,14 @@ function withSpots(props, candidate) {
 
 export function planChanges(tide, props) {
   const rng = createRng(tide.seed * 31 + 7);
+  const byId = Object.fromEntries(props.filter((p) => p.id).map((p) => [p.id, p]));
+  // How fine the changes get: a coast's first tide picks freely, its last prefers the smallest things.
+  const fineness = (tide.inCoast - 1) / (TIDES_PER_COAST - 1);
   const pool = shuffle([...candidatesFor(props, rng), ...addCandidates(props, rng)], rng)
     .filter((c) => tide.kinds.includes(c.kind))
-    .map((c) => withSpots(props, c));
+    .map((c) => ({ c: withSpots(props, c), key: fineness * sizeOf(c, byId) + (1 - fineness) * rng.next() * 120 }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ c }) => c);
   const need = tide.changeCount;
   const q = quotas(need, tide.kinds.length);
   const chosen = [];
