@@ -8,7 +8,7 @@ import { HARBOUR_WORKS } from './harbour-works.js';
 const DRAWERS = { ...SKY_AND_SEA, ...STILT_VILLAGE, ...MUDFLAT_GEAR, ...HARBOUR_WORKS };
 
 // Backdrop kinds and thin line work are painted bare; every other prop gets a hand-inked outline.
-const BARE = new Set(['skyline', 'sky', 'sun', 'gull', 'hills', 'sea', 'sailboatFar', 'mudflat', 'puddle', 'pebble', 'seaweed', 'bunting', 'net']);
+const BARE = new Set(['wormCast', 'footprints', 'skyline', 'sky', 'sun', 'gull', 'hills', 'sea', 'sailboatFar', 'mudflat', 'puddle', 'pebble', 'seaweed', 'bunting', 'net']);
 // Things that stand on the boardwalk or the mud cast a soft shadow at their foot.
 const GROUNDED = new Set(['boat', 'crab', 'bucket', 'barrel', 'crate', 'basket', 'anchor', 'sack', 'ropeCoil', 'crabPot', 'wheelbarrow', 'person', 'cat', 'stall', 'bollard', 'oysterTrestle', 'mooringPost', 'starfish', 'buoy', 'flowerPot', 'bell', 'lantern', 'flagpole', 'dryingRack']);
 const INK = 'rgba(42,30,34,0.82)';

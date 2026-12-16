@@ -39,14 +39,14 @@ function drawTray(ctx, hunt) {
   const lost = entries.filter((e) => e.status === 'lost').sort((a, b) => a.at - b.at);
   const slots = [...found, ...lost, ...entries.filter((e) => e.status !== 'found' && e.status !== 'lost')];
   const x0 = 30;
-  const y = 686;
+  const y = 690;
   const slotW = Math.min(96, 1220 / slots.length);
   slots.forEach((e, i) => {
     const cx = x0 + i * slotW + slotW / 2;
     const state = e.status === 'found' ? 'found' : e.status === 'lost' ? 'lost' : 'hidden';
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, y + 15, 14, 0, Math.PI * 2);
+    ctx.arc(cx, y + 15, 16, 0, Math.PI * 2);
     if (state === 'found') {
       ctx.fillStyle = '#ffd23f';
       ctx.fill();
@@ -84,15 +84,15 @@ function drawTray(ctx, hunt) {
     ctx.textAlign = 'center';
     ctx.fillStyle = state === 'found' ? CHROME.text : state === 'lost' ? CHROME.lost : 'rgba(169,191,204,0.7)';
     const label = state === 'hidden' ? 'HIDDEN' : KIND_LABELS[e.d.kind];
-    let size = 10;
+    let size = 11;
     font(ctx, size, 800);
     while (size > 7 && ctx.measureText(label).width > slotW - 4) font(ctx, --size, 800);
-    ctx.fillText(label, cx, y + 44);
+    ctx.fillText(label, cx, y + 47);
     ctx.textAlign = 'left';
   });
   const last = found[found.length - 1];
   let x = 30;
-  const ly = 757;
+  const ly = 763;
   font(ctx, 15, 800);
   ctx.fillStyle = '#7fe0a0';
   const head = last ? `LAST FIND ${last.order}` : 'NOTHING FOUND YET';
@@ -110,37 +110,35 @@ function drawTray(ctx, hunt) {
   }
 }
 
-function drawRules(ctx) {
-  const y = 786;
-  const rules = [
-    ['CLICK', 'either picture'],
-    ['ARROWS + SPACE', 'aim and mark'],
-    ['H  FLARE', 'lights the lowest change, tide +1 rung'],
-    ['Z  LOUPE', `${TIDE.loupeZoom}× closer, tide ×${TIDE.loupeTideRate}`],
-    ['WRONG CLICK', `tide +${TIDE.wrongClickSeconds} s`],
-    [`${TIDE.streakToPushBack} IN A ROW`, 'tide −1 rung'],
-    ['P / T', 'pause / coast atlas'],
-  ];
-  let size = 13;
-  const widthAt = (s) => rules.reduce((w, [key, what]) => {
-    font(ctx, s - 2, 800);
-    const kw = ctx.measureText(key).width + 24 * 0.9 + 5;
-    font(ctx, s, 700);
-    return w + kw + ctx.measureText(what).width + 12;
-  }, 0);
-  while (size > 11 && widthAt(size) > 1220) size -= 1;
+// Every key and what it costs: shown in full on the pause card, so the hunt keeps one quiet line of them.
+export const KEY_RULES = [
+  ['CLICK', 'either picture'],
+  ['ARROWS + SPACE', 'aim and mark'],
+  ['H  FLARE', 'lights the lowest change, tide +1 rung'],
+  ['Z  LOUPE', `${TIDE.loupeZoom}× closer, tide runs ×${TIDE.loupeTideRate}`],
+  ['WRONG CLICK', `tide +${TIDE.wrongClickSeconds} s`],
+  [`${TIDE.streakToPushBack} IN A ROW`, 'tide −1 rung'],
+  ['R / N / T', 'retry / next tide / coast atlas'],
+  ['M', 'sound on or off'],
+];
+
+function drawKeyHint(ctx) {
+  const parts = [['P', 'pause and every key'], ['H', 'flare'], ['Z', 'loupe'], ['T', 'coast atlas']];
   let x = 30;
-  for (const [key, what] of rules) {
-    x += pill(ctx, key, x, y - 16, 22, 'rgba(255,255,255,0.12)', CHROME.gold, size - 2, 800) + 5;
+  for (const [key, what] of parts) {
+    font(ctx, 13, 800);
+    ctx.fillStyle = CHROME.gold;
+    ctx.fillText(key, x, 787);
+    x += ctx.measureText(key).width + 6;
+    font(ctx, 13, 600);
     ctx.fillStyle = CHROME.muted;
-    font(ctx, size, 700);
-    ctx.fillText(what, x, y);
-    x += ctx.measureText(what).width + 12;
+    ctx.fillText(what, x, 787);
+    x += ctx.measureText(what).width + 22;
   }
 }
 
 export function drawFoundLog(ctx, hunt) {
   drawSetLine(ctx, hunt);
   drawTray(ctx, hunt);
-  drawRules(ctx);
+  drawKeyHint(ctx);
 }

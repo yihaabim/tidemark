@@ -18,6 +18,11 @@ export function shoreBackdrop(palette, seed) {
     const size = kind === 'seaweed' ? rng.range(16, 26) : rng.range(6, 12);
     props.push({ kind, x: rng.range(5, 585), y: rng.range(385, 525), w: size, h: kind === 'seaweed' ? size * 1.2 : size * 0.75, color: kind === 'shell' ? rng.pick(['#f6d2b8', '#f2e6cf', '#e9b6a0']) : undefined });
   }
+  // The ebb's small marks, so the mud has something to study everywhere.
+  for (let i = 0; i < 14; i++) props.push({ kind: 'wormCast', x: rng.range(8, 580), y: rng.range(405, 528), w: 10, h: 8 });
+  for (let i = 0; i < 2; i++) props.push({ kind: 'footprints', x: rng.range(20, 420), y: rng.range(430, 510), w: rng.range(90, 160), h: 14, slope: rng.range(-1.5, 1.5) });
+  for (let i = 0; i < 2; i++) props.push({ kind: 'wrack', x: rng.range(10, 500), y: rng.range(470, 515), w: rng.range(60, 90), h: 12 });
+  for (let i = 0; i < 16; i++) props.push({ kind: 'shell', x: rng.range(5, 585), y: rng.range(420, 528), w: rng.range(6, 9), h: rng.range(4, 6), color: rng.pick(['#f6d2b8', '#f2e6cf', '#e9b6a0', '#dcd3c2']) });
   return props;
 }
 

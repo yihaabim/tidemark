@@ -267,4 +267,33 @@ function skyline(ctx, p, w, h) {
   SKYLINES[p.coast]?.(ctx, w, h, p.color);
 }
 
-export const SKY_AND_SEA = { skyline, sky, sun, cloud, gull, kite, hills, sea, sailboatFar, mudflat, puddle, pebble, shell, seaweed, starfish };
+// Small marks the ebb leaves on the mud: worm casts, a trail of footprints, a bank of wrack weed.
+function wormCast(ctx, p, w, h) {
+  const c = p.color ?? 'rgba(90,62,38,0.55)';
+  for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = c;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(w / 2 + (i - 1) * 2, h - 2 - i * 2.2, w / 2 - i * 1.5, Math.PI, 0);
+    ctx.stroke();
+  }
+}
+
+function footprints(ctx, p, w, h) {
+  const n = Math.max(3, Math.round(w / 16));
+  for (let i = 0; i < n; i++) {
+    const x = (i * w) / n + 4;
+    const y = h / 2 + (i % 2 ? -4 : 4) + (p.slope ?? 0) * i;
+    fillEllipse(ctx, x, y, 3.2, 2, 'rgba(80,55,32,0.38)', 0.3);
+  }
+}
+
+function wrack(ctx, p, w, h) {
+  for (let i = 0; i < 9; i++) {
+    const x = (i * w) / 8;
+    fillEllipse(ctx, x, h * 0.6 + Math.sin(i * 1.7) * h * 0.2, w * 0.09, h * 0.28, i % 2 ? '#5f6b2e' : '#73772f', Math.sin(i) * 0.6);
+  }
+  for (let i = 0; i < 5; i++) fillCircle(ctx, (i * w) / 4 + 3, h * 0.45, 1.8, '#a3933f');
+}
+
+export const SKY_AND_SEA = { skyline, wormCast, footprints, wrack, sky, sun, cloud, gull, kite, hills, sea, sailboatFar, mudflat, puddle, pebble, shell, seaweed, starfish };
