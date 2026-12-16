@@ -8,12 +8,12 @@ const STEP = 0.05;
 
 // Each 'find' names a change by its place in the tide's plan (0 = the first change the planner chose).
 export const SHOT_SCRIPTS = {
-  // Cover: tide 108 at the Ferry Slip, all eighteen kinds in play, mid-hunt, a flare burning, the loupe up,
+  // Cover: tide 108 at the Ferry Slip, all eighteen kinds in play, mid-hunt, a flare burning,
   // the mud going under.
   hunt: {
     tide: 108,
     cursor: { x: 150, y: 318 },
-    steps: [[2, 'find', 11], [4, 'find', 3], [6, 'miss', 190, 150], [8.5, 'find', 4], [11, 'find', 0], [13.5, 'find', 7], [15.5, 'find', 12], [18.6, 'flare'], [19.8, 'find', 9], [20.35, 'loupe'], [20.4, 'end']],
+    steps: [[2, 'find', 11], [4, 'find', 3], [6, 'miss', 190, 150], [8.5, 'find', 4], [11, 'find', 0], [13.5, 'find', 7], [15.5, 'find', 12], [18.6, 'flare'], [19.8, 'find', 9], [20.4, 'end']],
   },
   // Lantern Pier after dark, lit only by its lamps, the moment three finds in a row push the water back.
   pushback: {

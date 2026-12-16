@@ -37,6 +37,21 @@ function stiltHouse(ctx, p, w, h) {
     ctx.fillRect(w * 0.7 - 2, roofH * 0.12 - 4, 17, 5);
   }
   paintRoof(ctx, p, w, roofH);
+  // A little attic window up in the roof, and a drainpipe down the corner by the door.
+  if (['gable', 'hip', 'mansard', 'stepped', 'barrel'].includes(p.style?.roof ?? 'gable') && w >= 100) {
+    const aw = 16;
+    const ax = w / 2 - aw / 2;
+    const ay = roofH * 0.46;
+    ctx.fillStyle = shade(p.roof, -0.45);
+    ctx.fillRect(ax - 3, ay - 3, aw + 6, aw * 0.8 + 6);
+    ctx.fillStyle = '#a9c3cc';
+    ctx.fillRect(ax, ay, aw, aw * 0.8);
+    line(ctx, ax + aw / 2, ay, ax + aw / 2, ay + aw * 0.8, shade(p.roof, -0.45), 1.5);
+  }
+  const pipeX = p.doorLeft ? 6 : w - 10;
+  ctx.fillStyle = 'rgba(70,74,82,0.75)';
+  ctx.fillRect(pipeX, wallTop + 2, 4, wallH - 2);
+  ctx.fillRect(pipeX - 2, wallTop + 2, 8, 4);
   // Windows with shutters, and the door; houseParts places them, so the planner aims at the same spots.
   const parts = houseParts(p);
   for (const [i, { x: wx, y: wy }] of parts.windows.entries()) {
@@ -50,6 +65,11 @@ function stiltHouse(ctx, p, w, h) {
     ctx.strokeRect(wx, wy, 26, 22);
     line(ctx, wx + 13, wy, wx + 13, wy + 22, shade(p.wall, -0.5), 1.5);
     line(ctx, wx, wy + 11, wx + 26, wy + 11, shade(p.wall, -0.5), 1.5);
+    // Lintel over the window and a sill under it.
+    ctx.fillStyle = shade(p.wall, -0.32);
+    ctx.fillRect(wx - 8, wy - 6, 42, 4);
+    ctx.fillStyle = shade(p.wall, 0.25);
+    ctx.fillRect(wx - 4, wy + 22, 34, 3);
   }
   const d = parts.door;
   // The house number on a little plaque above the door.
@@ -72,6 +92,9 @@ function stiltHouse(ctx, p, w, h) {
     outline(ctx, shade(p.door, -0.5), 1.5);
     return;
   }
+  // A worn step at the foot of the door.
+  ctx.fillStyle = 'rgba(120,110,100,0.85)';
+  ctx.fillRect(d.x - 4, d.y + d.h - 2, d.w + 8, 4);
   ctx.fillStyle = p.door;
   roundRect(ctx, d.x, d.y, d.w, d.h, 6);
   ctx.fill();

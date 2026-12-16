@@ -36,13 +36,14 @@ export function drawWater(ctx, level, time) {
   ctx.restore();
 }
 
-export function drawRungMarks(ctx, rung) {
+export function drawRungMarks(ctx, rung, numbered = true) {
   ctx.save();
   for (let r = 1; r <= TIDE.rungs; r++) {
     const y = waterlineY(r);
     const reached = r <= rung;
     ctx.fillStyle = reached ? 'rgba(18,58,79,0.9)' : 'rgba(255,255,255,0.85)';
     ctx.fillRect(0, y - 1, 12, 3);
+    if (!numbered) continue;
     ctx.font = `700 12px ${FONT_UI}`;
     ctx.fillStyle = reached ? '#ffffff' : 'rgba(18,58,79,0.9)';
     ctx.fillText(String(r), 15, y + 4);
@@ -56,6 +57,10 @@ export function drawRungMarks(ctx, rung) {
   ctx.lineTo(SCENE_W, top);
   ctx.stroke();
   ctx.setLineDash([]);
+  if (!numbered) {
+    ctx.restore();
+    return;
+  }
   ctx.font = `800 12px ${FONT_UI}`;
   ctx.fillStyle = 'rgba(229,72,77,0.95)';
   ctx.textAlign = 'right';

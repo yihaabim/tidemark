@@ -106,7 +106,7 @@ export function drawPanels(ctx, hunt, view) {
     ctx.drawImage(pictures[side], 0, 0, SCENE_W, SCENE_H);
     drawWater(ctx, hunt.tide.shownLevel, view.time);
     if (!hunt.over) drawTwist(ctx, hunt, side === 'left' ? hunt.twin.leftProps : hunt.twin.rightProps, view.cursor, view.time);
-    drawRungMarks(ctx, hunt.tide.rung);
+    drawRungMarks(ctx, hunt.tide.rung, side === 'left');
     for (const e of hunt.ledger.entries) {
       if (e.status === 'found') drawFoundRing(ctx, spotFor(e, side), e.order, hunt.elapsed - e.at);
       else if (e.status === 'lost') drawLostTag(ctx, spotFor(e, side));
