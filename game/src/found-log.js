@@ -19,7 +19,7 @@ function drawSetLine(ctx, hunt) {
   const pills = [...(twist ? [twist.name] : []), ...(fresh.length ? [fresh.length === 1 ? `NEW ${KIND_LABELS[fresh[0]]}` : `${fresh.length} NEW KINDS`] : []), `${set.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
   font(ctx, 12, 800);
   const pillsW = pills.reduce((w, label) => w + ctx.measureText(label).width + 20 + 5, 0);
-  const name = `${set.name} · ${set.hour} · ${hunt.ledger.entries.length} changes · tide every ${set.rungSeconds} s`;
+  const name = `${set.name} · ${set.hour}`;
   ctx.fillStyle = CHROME.text;
   const used = fitText(ctx, name, x, 672, 1250 - x - pillsW - 12, 18, 800);
   font(ctx, used, 800);
@@ -83,7 +83,11 @@ function drawTray(ctx, hunt) {
     ctx.restore();
     ctx.textAlign = 'center';
     ctx.fillStyle = state === 'found' ? CHROME.text : state === 'lost' ? CHROME.lost : 'rgba(169,191,204,0.7)';
-    const label = state === 'hidden' ? 'HIDDEN' : KIND_LABELS[e.d.kind];
+    if (state === 'hidden') {
+      ctx.textAlign = 'left';
+      return;
+    }
+    const label = KIND_LABELS[e.d.kind];
     let size = 11;
     font(ctx, size, 800);
     while (size > 7 && ctx.measureText(label).width > slotW - 4) font(ctx, --size, 800);
@@ -123,7 +127,7 @@ export const KEY_RULES = [
 ];
 
 function drawKeyHint(ctx) {
-  const parts = [['P', 'pause and every key'], ['H', 'flare'], ['Z', 'loupe'], ['T', 'coast atlas']];
+  const parts = [['P', 'pause · every key'], ['H', 'flare'], ['Z', 'loupe']];
   let x = 30;
   for (const [key, what] of parts) {
     font(ctx, 13, 800);

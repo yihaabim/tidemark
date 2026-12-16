@@ -18,8 +18,7 @@ export function drawTitleBlock(ctx) {
   // Where this tide sits in the whole game, counted from the atlas and the codex.
   ctx.fillStyle = CHROME.muted;
   font(ctx, 13, 800);
-  ctx.fillText(`${ATLAS_TOTALS.coasts} coasts · ${ATLAS_TOTALS.tides} tides`, 306, 28);
-  ctx.fillText(`${ATLAS_TOTALS.changes} changes · ${CHANGE_KINDS.length} kinds`, 306, 46);
+  ctx.fillText(`${ATLAS_TOTALS.coasts} coasts · ${ATLAS_TOTALS.tides} tides · ${CHANGE_KINDS.length} kinds`, 306, 40);
   ctx.fillStyle = CHROME.coral;
   fitText(ctx, 'The tide is coming in: every change it covers is lost.', 30, 75, 470, 18, 700);
 }
@@ -37,12 +36,14 @@ function drawCounter(ctx, hunt) {
   font(ctx, 15, 700);
   ctx.fillStyle = CHROME.muted;
   ctx.fillText('to find', 586, 63);
-  font(ctx, 16, 700);
-  ctx.fillStyle = CHROME.text;
-  const { found, lost } = hunt.ledger;
-  ctx.fillText(`found ${found}/${hunt.ledger.entries.length}`, 520, 84);
-  ctx.fillStyle = CHROME.lost;
-  ctx.fillText(`lost ${lost}`, 628, 84);
+  const { lost } = hunt.ledger;
+  if (lost) {
+    font(ctx, 15, 800);
+    ctx.fillStyle = CHROME.lost;
+    ctx.textAlign = 'center';
+    ctx.fillText(`${lost} lost to the tide`, 600, 86);
+    ctx.textAlign = 'left';
+  }
 }
 
 function drawTideGauge(ctx, hunt) {
@@ -51,7 +52,7 @@ function drawTideGauge(ctx, hunt) {
   const { rung, rungSeconds } = hunt.tide;
   ctx.fillStyle = CHROME.text;
   font(ctx, 20, 800);
-  ctx.fillText(`TIDE  rung ${rung} / ${TIDE.rungs}`, x, 28);
+  ctx.fillText(`TIDE ${rung} / ${TIDE.rungs}`, x, 28);
   const segW = w / TIDE.rungs;
   for (let r = 0; r < TIDE.rungs; r++) {
     const sx = x + r * segW;
@@ -67,14 +68,10 @@ function drawTideGauge(ctx, hunt) {
       ctx.fill();
     }
   }
-  ctx.fillStyle = CHROME.lost;
-  font(ctx, 12, 800);
-  ctx.fillText('HIGH', x + w + 4, 47);
-  ctx.fillText('WATER', x + w + 4, 59);
   ctx.fillStyle = CHROME.muted;
   font(ctx, 15, 700);
-  const next = rung >= TIDE.rungs ? 'high water' : `next rung in ${clock(secondsToNextRung(hunt.tide) + 0.999)}`;
-  ctx.fillText(`${next} · rises every ${rungSeconds} s`, x, 80);
+  const next = rung >= TIDE.rungs ? 'high water' : `rises in ${clock(secondsToNextRung(hunt.tide) + 0.999)}`;
+  ctx.fillText(next, x, 80);
 }
 
 function drawScoreBlock(ctx, hunt) {
@@ -82,18 +79,16 @@ function drawScoreBlock(ctx, hunt) {
   ctx.fillStyle = CHROME.text;
   font(ctx, 20, 800);
   ctx.fillText(`Score ${hunt.score}`, x, 28);
-  font(ctx, 16, 700);
-  ctx.fillText(`Time ${clock(hunt.elapsed)}`, x, 52);
-  ctx.fillText('Streak', x, 80);
+  font(ctx, 15, 700);
+  ctx.fillStyle = CHROME.muted;
+  ctx.fillText(clock(hunt.elapsed), x, 52);
   for (let i = 0; i < TIDE.streakToPushBack; i++) {
     ctx.beginPath();
-    ctx.arc(x + 66 + i * 20, 74, 7, 0, Math.PI * 2);
+    ctx.arc(x + 7 + i * 20, 74, 7, 0, Math.PI * 2);
     ctx.fillStyle = i < hunt.streak ? COLORS.good : CHROME.track;
     ctx.fill();
   }
-  font(ctx, 13, 700);
-  ctx.fillStyle = CHROME.muted;
-  ctx.fillText('= tide −1', x + 124, 79);
+  ctx.fillText('streak', x + 64, 79);
 }
 
 export function drawHud(ctx, hunt) {
