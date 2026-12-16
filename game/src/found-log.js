@@ -2,7 +2,7 @@
 // with their numbers.
 import { TIDE, COLORS } from './config.js';
 import { KIND_LABELS, CHANGE_KINDS } from './change-codex.js';
-import { TIDES } from './tide-atlas.js';
+import { tideTitle } from './tide-atlas.js';
 import { font, fitText, pill } from './canvas-text.js';
 import { rungThatCovers } from './report-diagnosis.js';
 import { CHROME } from './hud.js';
@@ -11,7 +11,7 @@ import { twistOf } from './coast-twists.js';
 function drawSetLine(ctx, hunt) {
   const set = hunt.set;
   let x = 30;
-  x += pill(ctx, `TIDE ${set.number} OF ${TIDES.length}`, x, 652, 28, CHROME.gold, '#123a4f', 16) + 10;
+  x += pill(ctx, tideTitle(set), x, 652, 28, CHROME.gold, '#123a4f', 16) + 10;
   x += pill(ctx, `COAST ${set.coast.numeral}`, x, 652, 28, '#c2412d', '#ffffff', 16) + 10;
   // The kinds this tide hides: the new ones as gold pills, the rest as a count, so the line never overflows.
   const fresh = set.inCoast > 1 ? set.newKinds : [];
@@ -123,6 +123,7 @@ export const KEY_RULES = [
   ['WRONG CLICK', `tide +${TIDE.wrongClickSeconds} s`],
   [`${TIDE.streakToPushBack} IN A ROW`, 'tide −1 rung'],
   ['R / N / T', 'retry / next tide / coast atlas'],
+  ['D', "today's tide: a new village every day"],
   ['M', 'sound on or off'],
 ];
 

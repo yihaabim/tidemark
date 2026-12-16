@@ -1,4 +1,5 @@
-// Drawers for the waterside villages: houses, the boardwalk, stalls, laundry, bunting, signs and people.
+// Drawers for the waterfront of every coast: its houses (walls, roofs and footings from building-styles.js),
+// the boardwalk or stone quay, stalls, laundry, bunting, signs and people.
 import { fillCircle, fillEllipse, fillPoly, line, outline, roundRect, shade } from './shapes.js';
 import { WALLS, paintRoof, paintFooting } from './building-styles.js';
 

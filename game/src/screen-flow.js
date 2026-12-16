@@ -1,10 +1,10 @@
 // Which screen is up (coast atlas, hunt, report) and what each click and key does on it.
 import { SCENE_W, SCENE_H } from './config.js';
-import { TIDES, TIDES_PER_COAST } from './tide-atlas.js';
+import { TIDES, TIDES_PER_COAST, dailyTide } from './tide-atlas.js';
 import { buildTwin } from './twin-pictures.js';
 import { createHunt, updateHunt, clickHunt, flareHunt, toggleLoupe, takeEvents } from './hunt.js';
 import { pointToScene } from './picture-panels.js';
-import { cardAt, onPreview } from './screens/coast-atlas.js';
+import { cardAt, onPreview, onDaily } from './screens/coast-atlas.js';
 import { starsFor } from './score-keeper.js';
 import { playEventSound, toggleMute } from './sound-board.js';
 
@@ -30,6 +30,28 @@ function saveBest(best) {
 export function twinOf(flow, index) {
   flow.twins[index] ??= buildTwin(TIDES[index]);
   return flow.twins[index];
+}
+
+// Today's tide is built from the date's seed; if its village cannot be planned fairly, the next seed is
+// tried, so every day still gets a tide that passes the same fairness rules as the atlas.
+export function dailyTwin(date = new Date()) {
+  const tide = dailyTide(date);
+  for (let attempt = 0; attempt < 40; attempt++) {
+    try {
+      return buildTwin({ ...tide, seed: tide.seed + attempt * 7 });
+    } catch {
+      // try the next seed
+    }
+  }
+  return buildTwin(TIDES[0]);
+}
+
+export function startDaily(flow) {
+  flow.daily ??= dailyTwin();
+  flow.hunt = createHunt(flow.daily);
+  flow.mode = 'hunt';
+  flow.paused = false;
+  flow.status = `Today's tide, ${flow.daily.set.name}. Find the changes before the water covers them.`;
 }
 
 export function createFlow() {
@@ -81,6 +103,7 @@ export function pointerClick(flow, x, y) {
     const i = cardAt(x, y);
     if (i >= 0) startSet(flow, i);
     else if (onPreview(x, y)) startSet(flow, flow.focus);
+    else if (onDaily(x, y)) startDaily(flow);
     return;
   }
   if (flow.mode !== 'hunt' || flow.paused) return;
@@ -96,6 +119,7 @@ export function keyAction(flow, action, fast) {
     flow.mode = 'table';
     return;
   }
+  if (action === 'daily') return startDaily(flow);
   const n = TIDES.length;
   if (action.startsWith('coast')) {
     flow.mode = 'table';
@@ -110,8 +134,8 @@ export function keyAction(flow, action, fast) {
     if (action === 'mark') startSet(flow, flow.focus);
     return;
   }
-  if (action === 'restart') return startSet(flow, flow.focus);
-  if (action === 'next') return startSet(flow, (flow.focus + 1) % n);
+  if (action === 'restart') return flow.hunt?.set.daily ? startDaily(flow) : startSet(flow, flow.focus);
+  if (action === 'next') return flow.hunt?.set.daily ? (flow.mode = 'table') : startSet(flow, (flow.focus + 1) % n);
   if (flow.mode !== 'hunt') return;
   if (action === 'pause') flow.paused = !flow.paused;
   if (flow.paused) return;

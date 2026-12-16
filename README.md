@@ -20,6 +20,12 @@ every tide lies on the mudflat that floods first. Within a coast the tides get f
 change every third tide and lean on finer and finer work toward the coast's last tide; across the atlas
 the water rises a rung every 15 s on the first tide and every 7 s on the last.
 
+Past the atlas, **today's tide (D)** is one more village a day, seeded by the UTC date so everyone gets
+the same tide that day; it is planned under the same fairness rules, taking each coast in turn from the
+harder half of its ladder (`dailyTide` in `game/src/tide-atlas.js`).
+
+Behind every coast a town climbs the far hill, built its own way (`game/src/props/hill-town.js`).
+
 Three coasts hide their changes in their own weather (`game/src/coast-twists.js`): after dark the Lantern
 Pier is lit only by its lamps and your lantern, kiln smoke drifts across Smokehouse Row, and sea fog lies
 over Lighthouse Point until the beam sweeps it.
@@ -31,7 +37,7 @@ over Lighthouse Point until the beam sweeps it.
 
 Mouse: click a tide in the atlas, then click either picture. Keyboard: arrows move through the atlas
 (up/down jump a coast) and aim the twin cursor in a hunt, Space or Enter marks, H flare, Z loupe,
-P pause (and every key), R retry, N next tide, T coast atlas, 1–8 jump to a coast, M mute.
+P pause (and every key), D today's tide, R retry, N next tide, T coast atlas, 1–8 jump to a coast, M mute.
 
 ## Run it
 

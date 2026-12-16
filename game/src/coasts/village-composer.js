@@ -1,6 +1,7 @@
-// Composes the left-hand picture of any tide: the shore for its hour, a row of stilt houses in unique
-// colours, then the coast's own dressing on the walls, the boardwalk and the mud. Seeded by the tide,
-// so a tide is the same village every time it is played.
+// Composes the left-hand picture of any tide: the shore for its hour, the coast's own town climbing the
+// far hill (props/hill-town.js), a row of houses built the coast's own way (coast-styles.js), then the
+// coast's own dressing on the walls, the quay and the mud. Seeded by the tide, so a tide is the same
+// picture every time it is played.
 import { createRng } from '../rng.js';
 import { HOUR_PALETTES } from '../hour-palettes.js';
 import { shoreBackdrop } from '../scenes/shore-backdrop.js';

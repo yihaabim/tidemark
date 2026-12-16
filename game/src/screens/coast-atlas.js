@@ -218,6 +218,22 @@ function drawRules(ctx) {
   });
 }
 
+// Today's tide: the button beside the scope strip.
+const DAILY = { x: 896, y: 110, w: 354, h: 34 };
+
+function drawDailyButton(ctx) {
+  ctx.fillStyle = '#c2412d';
+  roundRect(ctx, DAILY.x, DAILY.y, DAILY.w, DAILY.h, 17);
+  ctx.fill();
+  const kw = pill(ctx, 'D', DAILY.x + 8, DAILY.y + 6, 22, '#ffd23f', '#123a4f', 13, 800);
+  ctx.fillStyle = '#ffffff';
+  fitText(ctx, "TODAY'S TIDE · a new village every day", DAILY.x + 16 + kw, DAILY.y + 23, DAILY.w - 28 - kw, 15, 800);
+}
+
+export function onDaily(x, y) {
+  return x >= DAILY.x && x <= DAILY.x + DAILY.w && y >= DAILY.y && y <= DAILY.y + DAILY.h;
+}
+
 export function drawCoastAtlas(ctx, twinAt, best, focus, pictureScale) {
   ctx.fillStyle = '#123a4f';
   fitText(ctx, 'TIDEMARK', 30, 62, 300, 56, 800, FONT_TITLE);
@@ -226,6 +242,7 @@ export function drawCoastAtlas(ctx, twinAt, best, focus, pictureScale) {
   ctx.fillStyle = '#123a4f';
   fitText(ctx, 'Pick a tide. Each coast starts gentle and ends fast, and every third tide hides new kinds of change.', 380, 74, 870, 16, 600);
   drawScope(ctx);
+  drawDailyButton(ctx);
   COASTS.forEach((coast, row) => drawCoastRow(ctx, coast, row, twinAt, best, focus, pictureScale));
   drawPreview(ctx, twinAt(focus), best, pictureScale);
   drawCodex(ctx, TIDES[focus]);

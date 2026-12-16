@@ -4,7 +4,7 @@ const KEY_ACTIONS = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
   ' ': 'mark', Enter: 'mark', h: 'flare', H: 'flare', p: 'pause', P: 'pause', Escape: 'pause',
   r: 'restart', R: 'restart', n: 'next', N: 'next', t: 'table', T: 'table', m: 'mute', M: 'mute',
-  z: 'loupe', Z: 'loupe',
+  z: 'loupe', Z: 'loupe', d: 'daily', D: 'daily',
   1: 'coast1', 2: 'coast2', 3: 'coast3', 4: 'coast4', 5: 'coast5', 6: 'coast6', 7: 'coast7', 8: 'coast8',
 };
 

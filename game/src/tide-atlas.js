@@ -49,6 +49,19 @@ function makeTide(coast, coastIndex, inCoast) {
 
 export const TIDES = COASTS.flatMap((coast, c) => Array.from({ length: TIDES_PER_COAST }, (_, i) => makeTide(coast, c, i + 1)));
 
+// Today's tide: one more village a day beyond the atlas, seeded by the UTC date, so everyone who plays on
+// the same day gets the same tide. It takes a coast in turn and a tide from the harder half of its ladder.
+export function dailyTide(date = new Date()) {
+  const day = Math.floor(date.getTime() / 86400000);
+  const c = day % COASTS.length;
+  const base = makeTide(COASTS[c], c, 7 + (day % 12));
+  const iso = new Date(day * 86400000).toISOString().slice(0, 10);
+  return { ...base, id: `daily-${iso}`, daily: iso, seed: 104729 * day + 31 };
+}
+
+// How a tide names itself on the HUD and the report.
+export const tideTitle = (t) => (t.daily ? `TODAY'S TIDE · ${t.daily}` : `TIDE ${t.number} OF ${TIDES.length}`);
+
 export const ATLAS_TOTALS = {
   coasts: COASTS.length,
   tides: TIDES.length,

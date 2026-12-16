@@ -29,7 +29,7 @@ export function drawTideReport(ctx, hunt) {
   let y = CARD.y + 46;
   ctx.fillStyle = '#123a4f';
   const title = hunt.endedBy === 'high-water' ? 'HIGH WATER' : report.lost ? 'TIDE REPORT' : 'DRY FEET: ALL FOUND';
-  fitText(ctx, `${title} · Tide ${hunt.set.number} of ${TIDES.length}, ${hunt.set.name}`, x, y, CARD.w - 64, 28, 800);
+  fitText(ctx, `${title} · ${hunt.set.daily ? `Today's tide (${hunt.set.daily})` : `Tide ${hunt.set.number} of ${TIDES.length}`}, ${hunt.set.name}`, x, y, CARD.w - 64, 28, 800);
   y += 46;
   ctx.fillStyle = '#9a6b00';
   font(ctx, 40, 800);
@@ -55,7 +55,9 @@ export function drawTideReport(ctx, hunt) {
   y = CARD.y + CARD.h - 84;
   ctx.fillStyle = '#365066';
   const added = next.newKinds.map((k) => KIND_LABELS[k]).join(', ');
-  const teaser = next.number === 1
+  const teaser = hunt.set.daily
+    ? `A new village comes in with tomorrow's tide. The atlas holds ${TIDES.length} more.`
+    : next.number === 1
     ? `That was the last of the ${TIDES.length} tides. Retry it for three stars, or start again from tide 1.`
     : next.coast !== hunt.set.coast
       ? `Next: tide ${next.number}, a new coast (${next.name}), ${next.changeCount} changes, water every ${next.rungSeconds} s.`
@@ -63,7 +65,7 @@ export function drawTideReport(ctx, hunt) {
   fitText(ctx, teaser, x, y, CARD.w - 64, 16, 700);
   y = CARD.y + CARD.h - 54;
   let bx = x;
-  bx += pill(ctx, `R  retry tide ${hunt.set.number}`, bx, y, 32, '#123a4f', '#ffffff', 15) + 10;
-  bx += pill(ctx, `N  next: tide ${next.number}`, bx, y, 32, '#1f8fb0', '#ffffff', 15) + 10;
+  bx += pill(ctx, hunt.set.daily ? "R  retry today's tide" : `R  retry tide ${hunt.set.number}`, bx, y, 32, '#123a4f', '#ffffff', 15) + 10;
+  if (!hunt.set.daily) bx += pill(ctx, `N  next: tide ${next.number}`, bx, y, 32, '#1f8fb0', '#ffffff', 15) + 10;
   pill(ctx, 'T  coast atlas', bx, y, 32, 'rgba(18,58,79,0.15)', '#123a4f', 15);
 }
