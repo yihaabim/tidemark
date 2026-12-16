@@ -12,7 +12,7 @@ export const SHOT_SCRIPTS = {
   // the mud going under.
   hunt: {
     tide: 142,
-    cursor: { x: 410, y: 318 },
+    cursor: { x: 418, y: 326 },
     steps: [[2, 'find', 0], [4, 'find', 3], [6, 'miss', 190, 150], [8.5, 'find', 9], [11, 'find', 2], [13.5, 'find', 12], [18.6, 'flare'], [19.8, 'find', 6], [20.35, 'loupe'], [20.4, 'end']],
   },
   // The ferry slip, the moment three finds in a row push the water back.

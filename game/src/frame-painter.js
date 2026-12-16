@@ -9,16 +9,25 @@ import { twinOf } from './screen-flow.js';
 import { drawTideReport } from './screens/tide-report.js';
 import { drawPauseCard } from './screens/pause-card.js';
 
-function drawBackdrop(ctx) {
+// The atlas is a sandy chart; the hunt sits in harbour night, so the two paintings are the brightest thing.
+function drawBackdrop(ctx, night) {
   const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-  g.addColorStop(0, '#fbefd2');
-  g.addColorStop(1, '#efd9ac');
+  g.addColorStop(0, night ? '#15394d' : '#fbefd2');
+  g.addColorStop(1, night ? '#0a1f2b' : '#efd9ac');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (!night) return;
+  ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+  ctx.lineWidth = 2;
+  for (let y = 20; y < VIEW_H; y += 26) {
+    ctx.beginPath();
+    for (let x = 0; x <= VIEW_W; x += 16) ctx.lineTo(x, y + Math.sin(x / 40 + y) * 4);
+    ctx.stroke();
+  }
 }
 
 export function paintFrame(ctx, flow, view) {
-  drawBackdrop(ctx);
+  drawBackdrop(ctx, flow.mode !== 'table');
   if (flow.mode === 'table') {
     drawCoastAtlas(ctx, (i) => twinOf(flow, i), view.best ?? flow.best, flow.focus, view.pictureScale);
     return;

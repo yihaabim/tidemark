@@ -5,25 +5,26 @@ import { KIND_LABELS, CHANGE_KINDS } from './change-codex.js';
 import { TIDES } from './tide-atlas.js';
 import { font, fitText, pill } from './canvas-text.js';
 import { rungThatCovers } from './report-diagnosis.js';
+import { CHROME } from './hud.js';
 
 function drawSetLine(ctx, hunt) {
   const set = hunt.set;
   let x = 30;
-  x += pill(ctx, `TIDE ${set.number} OF ${TIDES.length}`, x, 652, 28, '#123a4f', '#ffffff', 16) + 10;
-  x += pill(ctx, `COAST ${set.coast.numeral}`, x, 652, 28, '#9a2f1d', '#ffffff', 16) + 10;
+  x += pill(ctx, `TIDE ${set.number} OF ${TIDES.length}`, x, 652, 28, CHROME.gold, '#123a4f', 16) + 10;
+  x += pill(ctx, `COAST ${set.coast.numeral}`, x, 652, 28, '#c2412d', '#ffffff', 16) + 10;
   // The kinds this tide hides: the new ones as gold pills, the rest as a count, so the line never overflows.
   const fresh = set.inCoast > 1 ? set.newKinds : [];
   const pills = [...(fresh.length ? [fresh.length === 1 ? `NEW ${KIND_LABELS[fresh[0]]}` : `${fresh.length} NEW KINDS`] : []), `${set.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
   font(ctx, 12, 800);
   const pillsW = pills.reduce((w, label) => w + ctx.measureText(label).width + 20 + 5, 0);
   const name = `${set.name} · ${set.hour} · ${hunt.ledger.entries.length} changes · tide every ${set.rungSeconds} s`;
-  ctx.fillStyle = '#123a4f';
+  ctx.fillStyle = CHROME.text;
   const used = fitText(ctx, name, x, 672, 1250 - x - pillsW - 12, 18, 800);
   font(ctx, used, 800);
   x = Math.max(x + ctx.measureText(name).width + 12, 1250 - pillsW);
   pills.forEach((label, i) => {
     const isNew = fresh.length > 0 && i === 0;
-    x += pill(ctx, label, x, 655, 22, isNew ? '#ffc83d' : 'rgba(18,58,79,0.12)', '#123a4f', 12, 800) + 5;
+    x += pill(ctx, label, x, 655, 22, isNew ? '#ffc83d' : 'rgba(255,255,255,0.14)', isNew ? '#123a4f' : CHROME.text, 12, 800) + 5;
   });
 }
 
@@ -65,20 +66,20 @@ function drawTray(ctx, hunt) {
       ctx.lineTo(cx - 6, y + 21);
       ctx.stroke();
     } else {
-      ctx.fillStyle = 'rgba(18,58,79,0.06)';
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
       ctx.fill();
       ctx.setLineDash([4, 3]);
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(18,58,79,0.45)';
+      ctx.strokeStyle = 'rgba(245,239,224,0.5)';
       ctx.stroke();
-      ctx.fillStyle = 'rgba(18,58,79,0.55)';
+      ctx.fillStyle = CHROME.muted;
       font(ctx, 15, 800);
       ctx.textAlign = 'center';
       ctx.fillText('?', cx, y + 20);
     }
     ctx.restore();
     ctx.textAlign = 'center';
-    ctx.fillStyle = state === 'found' ? '#123a4f' : state === 'lost' ? COLORS.lost : 'rgba(18,58,79,0.5)';
+    ctx.fillStyle = state === 'found' ? CHROME.text : state === 'lost' ? CHROME.lost : 'rgba(169,191,204,0.7)';
     const label = state === 'hidden' ? 'HIDDEN' : KIND_LABELS[e.d.kind];
     let size = 10;
     font(ctx, size, 800);
@@ -90,16 +91,16 @@ function drawTray(ctx, hunt) {
   let x = 30;
   const ly = 757;
   font(ctx, 15, 800);
-  ctx.fillStyle = '#1d5a33';
+  ctx.fillStyle = '#7fe0a0';
   const head = last ? `LAST FIND ${last.order}` : 'NOTHING FOUND YET';
   ctx.fillText(head, x, ly);
   x += ctx.measureText(head).width + 10;
   const lostText = lost.map((e) => `${e.d.text} (rung ${rungThatCovers(Math.min(...e.d.spots.map((s) => s.y)))})`).join('  ·  ');
   const room = lost.length ? 560 : 1220 - x;
-  ctx.fillStyle = '#1d2b3a';
+  ctx.fillStyle = CHROME.text;
   fitText(ctx, last ? last.d.text : 'the mudflat goes under first', x, ly, room - (x - 30), 15, 600);
   if (lost.length) {
-    ctx.fillStyle = COLORS.lost;
+    ctx.fillStyle = CHROME.lost;
     font(ctx, 15, 800);
     ctx.fillText('LOST', 610, ly);
     fitText(ctx, lostText, 660, ly, 590, 15, 600);
@@ -117,7 +118,7 @@ function drawRules(ctx) {
     [`${TIDE.streakToPushBack} IN A ROW`, 'tide −1 rung'],
     ['P / T', 'pause / coast atlas'],
   ];
-  let size = 15;
+  let size = 13;
   const widthAt = (s) => rules.reduce((w, [key, what]) => {
     font(ctx, s - 2, 800);
     const kw = ctx.measureText(key).width + 24 * 0.9 + 5;
@@ -127,8 +128,8 @@ function drawRules(ctx) {
   while (size > 11 && widthAt(size) > 1220) size -= 1;
   let x = 30;
   for (const [key, what] of rules) {
-    x += pill(ctx, key, x, y - 17, 24, '#123a4f', '#ffd23f', size - 2, 800) + 5;
-    ctx.fillStyle = '#1d2b3a';
+    x += pill(ctx, key, x, y - 16, 22, 'rgba(255,255,255,0.12)', CHROME.gold, size - 2, 800) + 5;
+    ctx.fillStyle = CHROME.muted;
     font(ctx, size, 700);
     ctx.fillText(what, x, y);
     x += ctx.measureText(what).width + 12;
