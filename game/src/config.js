@@ -21,6 +21,8 @@ export const TIDE = {
   streakToPushBack: 3,
   flareRungCost: 1,
   flareSeconds: 3,
+  loupeZoom: 2,
+  loupeTideRate: 1.5,
 };
 
 export const FIND_POINTS = 100;

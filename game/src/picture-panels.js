@@ -5,6 +5,7 @@ import { cachedPictures } from './picture-cache.js';
 import { drawWater, drawRungMarks } from './tide-water.js';
 import { drawFoundRing, drawFindPopup, drawLostTag, drawFlare, drawMiss, drawSplash, drawTwinCursor } from './find-marker.js';
 import { roundRect } from './props/shapes.js';
+import { drawLoupe } from './loupe-lens.js';
 
 // A moved change sits at its old place on the left and its new place on the right.
 const spotFor = (entry, side) => (side === 'left' && entry.d.spots[1] ? entry.d.spots[1] : entry.d.spots[0]);
@@ -114,6 +115,7 @@ export function drawPanels(ctx, hunt, view) {
     }
     if (hunt.flare) drawFlare(ctx, spotFor(hunt.flare.entry, side), view.time);
     for (const m of hunt.marks) (m.type === 'miss' ? drawMiss : drawSplash)(ctx, m);
+    if (view.cursor && hunt.loupe) drawLoupe(ctx, pictures[side], view.cursor, hunt.tide.shownLevel, view.time);
     if (view.cursor) drawTwinCursor(ctx, view.cursor.x, view.cursor.y);
     drawLabel(ctx, panel.label);
     ctx.restore();

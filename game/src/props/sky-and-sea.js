@@ -116,7 +116,40 @@ function mudflat(ctx, p, w, h) {
     for (let x = 0; x <= w; x += 12) ctx.lineTo(x, y + Math.sin((x + y * 3) / 19) * 2.5);
     ctx.stroke();
   }
+  GROUNDS[p.ground]?.(ctx, w, h);
 }
+
+// A fixed scatter, the same in both pictures.
+const scatter = (i) => {
+  const v = Math.sin(i * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+// What the ebb leaves bare on each kind of shore, over the base mud.
+const GROUNDS = {
+  sand(ctx, w, h) {
+    ctx.fillStyle = 'rgba(246,224,170,0.42)';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 60; i++) fillCircle(ctx, scatter(i) * w, scatter(i + 500) * h, 1.2, 'rgba(150,110,60,0.35)');
+  },
+  shingle(ctx, w, h) {
+    for (let i = 0; i < 260; i++) {
+      const tone = 110 + Math.round(scatter(i + 900) * 70);
+      fillEllipse(ctx, scatter(i) * w, scatter(i + 300) * h, 2 + scatter(i + 50) * 3, 1.5 + scatter(i + 70) * 2, `rgba(${tone},${tone - 6},${tone - 14},0.75)`);
+    }
+  },
+  rock(ctx, w, h) {
+    for (let i = 0; i < 9; i++) {
+      const x = scatter(i + 11) * w;
+      const y = h * (0.2 + scatter(i + 23) * 0.75);
+      const r = 14 + scatter(i + 37) * 26;
+      fillEllipse(ctx, x, y + r * 0.25, r * 1.2, r * 0.45, 'rgba(40,40,40,0.18)');
+      fillPoly(ctx, [x - r, y + r * 0.3, x - r * 0.6, y - r * 0.4, x + r * 0.1, y - r * 0.55, x + r * 0.8, y - r * 0.2, x + r * 1.1, y + r * 0.3], '#7f7b72');
+      line(ctx, x - r * 0.5, y - r * 0.1, x + r * 0.4, y - r * 0.25, '#a19c92', 2);
+      for (let k = 0; k < 4; k++) fillCircle(ctx, x - r * 0.6 + k * r * 0.4, y + r * 0.15, 1.6, '#e8e2d2');
+    }
+  },
+};
 
 function puddle(ctx, p, w, h) {
   fillEllipse(ctx, w / 2, h / 2, w / 2, h / 2, p.color ?? '#8cc9d8');

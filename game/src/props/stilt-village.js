@@ -1,5 +1,6 @@
-// Drawers for the village on stilts: houses, the boardwalk, stalls, laundry, bunting, signs and people.
+// Drawers for the waterside villages: houses, the boardwalk, stalls, laundry, bunting, signs and people.
 import { fillCircle, fillEllipse, fillPoly, line, outline, roundRect, shade } from './shapes.js';
+import { WALLS, paintRoof, paintFooting } from './building-styles.js';
 
 // Chimney smoke, soft and see-through, laid behind the house without an ink line.
 function chimneySmoke(ctx, p, w, h) {
@@ -13,28 +14,19 @@ function stiltHouse(ctx, p, w, h) {
   const roofH = bodyH * 0.42;
   const wallTop = roofH;
   const wallH = bodyH - roofH;
-  // Stilts down into the mud, with green tide-stain near the foot.
-  const stiltColor = '#6b4a2c';
-  const nStilts = Math.max(3, Math.round(w / 38));
-  for (let i = 0; i < nStilts; i++) {
-    const x = 8 + (i * (w - 22)) / (nStilts - 1);
-    ctx.fillStyle = stiltColor;
-    ctx.fillRect(x, bodyH - 4, 7, h - bodyH + 4);
-    ctx.fillStyle = 'rgba(60,110,70,0.55)';
-    ctx.fillRect(x, h - (h - bodyH) * 0.35, 7, (h - bodyH) * 0.35);
-  }
-  line(ctx, 10, bodyH + (h - bodyH) * 0.35, w - 10, bodyH + (h - bodyH) * 0.55, stiltColor, 3);
-  // Plank walls.
+  // What it stands on, then its walls, in the coast's own way of building.
+  paintFooting(ctx, p, w, bodyH, h);
   ctx.fillStyle = p.wall;
   ctx.fillRect(4, wallTop, w - 8, wallH);
-  ctx.strokeStyle = shade(p.wall, -0.18);
-  ctx.lineWidth = 1;
-  for (let y = wallTop + 8; y < bodyH; y += 9) {
-    ctx.beginPath();
-    ctx.moveTo(4, y);
-    ctx.lineTo(w - 4, y);
-    ctx.stroke();
-  }
+  WALLS[p.style?.wall ?? 'planks'](ctx, p, 4, wallTop, w - 8, wallH);
+  // Shadow under the eaves and a little dusk at the foot of the wall, so the house has depth.
+  const sh = ctx.createLinearGradient(0, wallTop, 0, bodyH);
+  sh.addColorStop(0, 'rgba(40,20,10,0.3)');
+  sh.addColorStop(0.16, 'rgba(40,20,10,0)');
+  sh.addColorStop(0.75, 'rgba(40,20,10,0)');
+  sh.addColorStop(1, 'rgba(40,20,10,0.16)');
+  ctx.fillStyle = sh;
+  ctx.fillRect(4, wallTop, w - 8, wallH);
   ctx.strokeStyle = shade(p.wall, -0.4);
   ctx.strokeRect(4, wallTop, w - 8, wallH);
   // A chimney stack behind the roof slope, and its smoke when the fire is lit.
@@ -44,30 +36,7 @@ function stiltHouse(ctx, p, w, h) {
     ctx.fillStyle = '#5e2d22';
     ctx.fillRect(w * 0.7 - 2, roofH * 0.12 - 4, 17, 5);
   }
-  // Roof with shingle rows.
-  fillPoly(ctx, [-6, roofH + 2, w / 2, 0, w + 6, roofH + 2], p.roof);
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(-6, roofH + 2);
-  ctx.lineTo(w / 2, 0);
-  ctx.lineTo(w + 6, roofH + 2);
-  ctx.closePath();
-  ctx.clip();
-  ctx.strokeStyle = shade(p.roof, -0.25);
-  for (let y = 8; y < roofH; y += 7) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-    for (let x = (y % 14) - 2; x < w; x += 12) {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y - 7);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-  line(ctx, -6, roofH + 2, w + 6, roofH + 2, shade(p.roof, -0.45), 3);
+  paintRoof(ctx, p, w, roofH);
   // Windows with shutters, and the door; houseParts places them, so the planner aims at the same spots.
   const parts = houseParts(p);
   for (const [i, { x: wx, y: wy }] of parts.windows.entries()) {
@@ -127,6 +96,17 @@ export function houseParts(p) {
 }
 
 function boardwalk(ctx, p, w, h) {
+  if (p.style === 'stone') {
+    // A stone quay: a flagged top and a coursed stone face down into the mud.
+    ctx.fillStyle = '#b8b0a2';
+    ctx.fillRect(0, 0, w, h * 0.45);
+    for (let x = 0; x < w; x += 30) line(ctx, x, 0, x, h * 0.45, '#8f877a', 1);
+    ctx.fillStyle = '#8a8276';
+    ctx.fillRect(0, h * 0.45, w, h * 0.55);
+    WALLS.stone(ctx, { wall: '#8a8276' }, 0, h * 0.45, w, h * 0.55);
+    line(ctx, 0, h * 0.45, w, h * 0.45, '#5e574d', 2);
+    return;
+  }
   ctx.fillStyle = p.color;
   ctx.fillRect(0, 0, w, h * 0.45);
   ctx.strokeStyle = shade(p.color, -0.3);

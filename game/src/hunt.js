@@ -20,6 +20,7 @@ export function createHunt(twin) {
     wrongClicks: 0,
     pushBacks: 0,
     flare: null,
+    loupe: false,
     banner: null,
     marks: [],
     events: [],
@@ -53,7 +54,8 @@ function finishIfDone(hunt) {
 export function updateHunt(hunt, seconds) {
   if (hunt.over) return;
   hunt.elapsed += seconds;
-  const risen = advanceTide(hunt.tide, seconds);
+  // The loupe shows more, and the tide runs faster while it is up.
+  const risen = advanceTide(hunt.tide, seconds * (hunt.loupe ? TIDE.loupeTideRate : 1));
   if (risen > 0) {
     emit(hunt, 'rung', { rung: hunt.tide.rung });
     drown(hunt);
@@ -119,6 +121,10 @@ export function flareHunt(hunt) {
   hunt.flare = lightFlare(target);
   emit(hunt, 'flare', { entry: target });
   return true;
+}
+
+export function toggleLoupe(hunt) {
+  if (!hunt.over) hunt.loupe = !hunt.loupe;
 }
 
 export function remainingCount(hunt) {

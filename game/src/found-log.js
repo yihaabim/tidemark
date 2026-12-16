@@ -112,6 +112,7 @@ function drawRules(ctx) {
     ['CLICK', 'either picture'],
     ['ARROWS + SPACE', 'aim and mark'],
     ['H  FLARE', 'lights the lowest change, tide +1 rung'],
+    ['Z  LOUPE', `${TIDE.loupeZoom}× closer, tide ×${TIDE.loupeTideRate}`],
     ['WRONG CLICK', `tide +${TIDE.wrongClickSeconds} s`],
     [`${TIDE.streakToPushBack} IN A ROW`, 'tide −1 rung'],
     ['P / T', 'pause / coast atlas'],

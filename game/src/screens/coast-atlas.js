@@ -7,6 +7,7 @@ import { CHANGE_KINDS, KIND_LABELS, tideThatUnlocks } from '../change-codex.js';
 import { cachedPictures, cachedThumb } from '../picture-cache.js';
 import { font, fitText, pill, wrapText } from '../canvas-text.js';
 import { roundRect } from '../props/shapes.js';
+import { COAST_STYLES } from '../coasts/coast-styles.js';
 
 const GRID = { x: 30, y: 154, thumbW: 42, thumbH: Math.round((42 * SCENE_H) / SCENE_W), gap: 3, rowH: 57, labelH: 16 };
 const PER_ROW = TIDES_PER_COAST;
@@ -59,7 +60,7 @@ function drawCoastRow(ctx, coast, row, twinAt, best, focus, pictureScale) {
   const nameW = ctx.measureText(coast.name.toUpperCase()).width;
   const stars = tides.reduce((n, t) => n + (best[t.id] ?? 0), 0);
   const changes = tides.reduce((n, t) => n + t.changeCount, 0);
-  const facts = `tides ${first.number}–${last.number} · ${changes} changes · ${first.changeCount}→${last.changeCount} a tide · water every ${first.rungSeconds}→${last.rungSeconds} s · ★ ${stars}/${tides.length * 3}`;
+  const facts = `${COAST_STYLES[coast.id].about} · tides ${first.number}–${last.number} · ${changes} changes · water every ${first.rungSeconds}→${last.rungSeconds} s · ★ ${stars}/${tides.length * 3}`;
   ctx.fillStyle = '#365066';
   fitText(ctx, facts, GRID.x + nw + 16 + nameW, y + 11, thumbX(PER_ROW) - GRID.x - nw - 22 - nameW, 11, 700);
   const scale = pictureScale * (GRID.thumbW / SCENE_W);
@@ -137,6 +138,9 @@ function drawPreview(ctx, twin, best, pictureScale) {
     }
     kx += pill(ctx, label, kx, ty, 21, i < fresh.length ? '#ffc83d' : 'rgba(18,58,79,0.12)', '#123a4f', 11, 800) + 5;
   });
+  ctx.fillStyle = '#365066';
+  font(ctx, 15, 600);
+  wrapText(ctx, `The coast: ${COAST_STYLES[tide.coast.id].about}.`, x + 16, ty + 50, w - 32, 19, 2);
   const b = best[tide.id] ?? 0;
   ctx.fillStyle = '#9a6b00';
   font(ctx, 18, 800);
@@ -197,17 +201,17 @@ function drawRules(ctx) {
   font(ctx, 17, 800);
   ctx.fillText('HOW THE TIDE WORKS', x + 16, y + 26);
   const rows = [
-    ['WATER', `rises a rung on a clock; a change it covers is LOST; rung ${TIDE.rungs} ends the tide`],
-    ['H FLARE', `lights the next change to drown for ${TIDE.flareSeconds} s; the water rises ${TIDE.flareRungCost} rung`],
-    [`${TIDE.streakToPushBack} IN A ROW`, 'finds without a miss push the water back a rung'],
+    ['WATER', `rises a rung on a clock; rung ${TIDE.rungs} ends the tide`],
+    ['H FLARE', `lights the next change to drown; +${TIDE.flareRungCost} rung`],
+    [`${TIDE.streakToPushBack} IN A ROW`, 'finds without a miss push the water back'],
     ['MISS', `a wrong click feeds the tide clock ${TIDE.wrongClickSeconds} s`],
+    ['Z LOUPE', `${TIDE.loupeZoom}× closer; the tide runs ${TIDE.loupeTideRate}× as fast`],
   ];
   rows.forEach(([key, text], i) => {
-    const ry = y + 38 + i * 31;
-    const kw = pill(ctx, key, x + 16, ry, 22, '#ffd23f', '#123a4f', 12, 800);
+    const ry = y + 38 + i * 24;
+    const kw = pill(ctx, key, x + 16, ry, 20, '#ffd23f', '#123a4f', 11, 800);
     ctx.fillStyle = '#f5efe0';
-    font(ctx, 13, 600);
-    wrapText(ctx, text, x + 24 + kw, ry + 10, 384 - 40 - kw, 14, 2);
+    fitText(ctx, text, x + 24 + kw, ry + 15, 384 - 40 - kw, 13, 600);
   });
 }
 

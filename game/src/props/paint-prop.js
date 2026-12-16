@@ -9,6 +9,8 @@ const DRAWERS = { ...SKY_AND_SEA, ...STILT_VILLAGE, ...MUDFLAT_GEAR, ...HARBOUR_
 
 // Backdrop kinds and thin line work are painted bare; every other prop gets a hand-inked outline.
 const BARE = new Set(['skyline', 'sky', 'sun', 'gull', 'hills', 'sea', 'sailboatFar', 'mudflat', 'puddle', 'pebble', 'seaweed', 'bunting', 'net']);
+// Things that stand on the boardwalk or the mud cast a soft shadow at their foot.
+const GROUNDED = new Set(['boat', 'crab', 'bucket', 'barrel', 'crate', 'basket', 'anchor', 'sack', 'ropeCoil', 'crabPot', 'wheelbarrow', 'person', 'cat', 'stall', 'bollard', 'oysterTrestle', 'mooringPost', 'starfish', 'buoy', 'flowerPot', 'bell', 'lantern', 'flagpole', 'dryingRack']);
 const INK = 'rgba(42,30,34,0.82)';
 const INK_WIDTH = 1.6;
 const scratch = { art: null, ink: null };
@@ -64,6 +66,15 @@ function paintInked(ctx, prop) {
   const r = Math.max(0.6, INK_WIDTH * k);
   const ox = m.e + bx * k;
   const oy = m.f + by * k;
+  if (GROUNDED.has(prop.kind)) {
+    const s2 = prop.scale ?? 1;
+    ctx.save();
+    ctx.fillStyle = 'rgba(40,25,15,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(prop.x + prop.w / 2, prop.y + prop.h - 1, Math.max(6, prop.w * s2 * 0.46), Math.max(2.5, Math.min(6, prop.h * s2 * 0.08)), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   if (DRAWERS[prop.kind].glow) {
     ctx.save();
     drawPlaced(ctx, prop, 'glow');

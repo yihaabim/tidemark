@@ -1,8 +1,8 @@
 // Which screen is up (coast atlas, hunt, report) and what each click and key does on it.
 import { SCENE_W, SCENE_H } from './config.js';
-import { TIDES } from './tide-atlas.js';
+import { TIDES, TIDES_PER_COAST } from './tide-atlas.js';
 import { buildTwin } from './twin-pictures.js';
-import { createHunt, updateHunt, clickHunt, flareHunt, takeEvents } from './hunt.js';
+import { createHunt, updateHunt, clickHunt, flareHunt, toggleLoupe, takeEvents } from './hunt.js';
 import { pointToScene } from './picture-panels.js';
 import { cardAt, onPreview } from './screens/coast-atlas.js';
 import { starsFor } from './score-keeper.js';
@@ -99,14 +99,14 @@ export function keyAction(flow, action, fast) {
   const n = TIDES.length;
   if (action.startsWith('coast')) {
     flow.mode = 'table';
-    flow.focus = (Number(action.slice(5)) - 1) * 12;
+    flow.focus = (Number(action.slice(5)) - 1) * TIDES_PER_COAST;
     return;
   }
   if (flow.mode === 'table') {
     if (action === 'left') flow.focus = (flow.focus + n - 1) % n;
     if (action === 'right') flow.focus = (flow.focus + 1) % n;
-    if (action === 'up') flow.focus = (flow.focus + n - 12) % n;
-    if (action === 'down') flow.focus = (flow.focus + 12) % n;
+    if (action === 'up') flow.focus = (flow.focus + n - TIDES_PER_COAST) % n;
+    if (action === 'down') flow.focus = (flow.focus + TIDES_PER_COAST) % n;
     if (action === 'mark') startSet(flow, flow.focus);
     return;
   }
@@ -121,4 +121,5 @@ export function keyAction(flow, action, fast) {
   if (action === 'down') c.y = Math.min(SCENE_H, c.y + step);
   if (action === 'mark') clickHunt(flow.hunt, c.x, c.y);
   if (action === 'flare') flareHunt(flow.hunt);
+  if (action === 'loupe') toggleLoupe(flow.hunt);
 }

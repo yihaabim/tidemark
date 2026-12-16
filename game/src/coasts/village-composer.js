@@ -7,6 +7,7 @@ import { shoreBackdrop } from '../scenes/shore-backdrop.js';
 import { PAINT, PALETTES, colourName } from '../colour-names.js';
 import { houseParts } from '../props/stilt-village.js';
 import { shade } from '../props/shapes.js';
+import { COAST_STYLES, styleHouses } from './coast-styles.js';
 import { shuffle } from './row-packer.js';
 import { GROUND } from './coast-kit.js';
 import { dressStiltMarket } from './stilt-market-coast.js';
@@ -87,12 +88,15 @@ export function composeVillage(tide) {
   const dress = DRESSERS[tide.coast.id];
   const plan = dress.plan ?? {};
   const houses = houseRow(rng, { wideAt: plan.wideAt?.(rng), dark: night ? 0.4 : null, count: plan.count?.(rng), reserve: plan.reserve, smoke: plan.smoke });
+  styleHouses(houses, tide.coast.id);
+  const look = COAST_STYLES[tide.coast.id];
   const dressing = dress(rng, houses, { palette, night, hourKey: tide.hourKey });
   // Working boats carry a registration number on the bow.
   for (const p of dressing.mud ?? []) if (p.kind === 'boat' && p.w >= 100 && !p.sail) p.number ??= rng.int(11, 98);
   const walls = dressing.walls ?? [];
   const backdrop = shoreBackdrop(palette, tide.seed);
   const seaAt = backdrop.findIndex((p) => p.kind === 'sea');
+  backdrop.find((p) => p.kind === 'mudflat').ground = look.ground;
   backdrop.splice(seaAt + 1, 0, { kind: 'skyline', coast: tide.coast.id, x: 0, y: 0, w: 600, h: 201, color: shade(palette.hillFar, -0.18) });
   return [
     ...backdrop,
@@ -100,7 +104,7 @@ export function composeVillage(tide) {
     ...(dressing.sky ?? []),
     ...houses,
     ...walls.filter((p) => p.kind !== 'sign'),
-    { kind: 'boardwalk', x: 0, y: GROUND.walkTop, w: 600, h: 40, color: rng.pick(['#c99a62', '#b98d5a', '#c4955c']) },
+    { kind: 'boardwalk', style: look.walk, x: 0, y: GROUND.walkTop, w: 600, h: 40, color: rng.pick(['#c99a62', '#b98d5a', '#c4955c']) },
     ...(dressing.walk ?? []),
     // Signs hang in front of the nets and racks on the boardwalk, so no walk item hides their lettering.
     ...walls.filter((p) => p.kind === 'sign'),
