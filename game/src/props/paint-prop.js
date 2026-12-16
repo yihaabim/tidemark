@@ -4,11 +4,12 @@ import { SKY_AND_SEA } from './sky-and-sea.js';
 import { STILT_VILLAGE } from './stilt-village.js';
 import { MUDFLAT_GEAR } from './mudflat-gear.js';
 import { HARBOUR_WORKS } from './harbour-works.js';
+import { HILL_TOWN } from './hill-town.js';
 
-const DRAWERS = { ...SKY_AND_SEA, ...STILT_VILLAGE, ...MUDFLAT_GEAR, ...HARBOUR_WORKS };
+const DRAWERS = { ...SKY_AND_SEA, ...STILT_VILLAGE, ...MUDFLAT_GEAR, ...HARBOUR_WORKS, ...HILL_TOWN };
 
 // Backdrop kinds and thin line work are painted bare; every other prop gets a hand-inked outline.
-const BARE = new Set(['wormCast', 'footprints', 'skyline', 'sky', 'sun', 'gull', 'hills', 'sea', 'sailboatFar', 'mudflat', 'puddle', 'pebble', 'seaweed', 'bunting', 'net']);
+const BARE = new Set(['hillTown', 'stars', 'wormCast', 'footprints', 'skyline', 'sky', 'sun', 'gull', 'hills', 'sea', 'sailboatFar', 'mudflat', 'puddle', 'pebble', 'seaweed', 'bunting', 'net']);
 // Things that stand on the boardwalk or the mud cast a soft shadow at their foot.
 const GROUNDED = new Set(['boat', 'crab', 'bucket', 'barrel', 'crate', 'basket', 'anchor', 'sack', 'ropeCoil', 'crabPot', 'wheelbarrow', 'person', 'cat', 'stall', 'bollard', 'oysterTrestle', 'mooringPost', 'starfish', 'buoy', 'flowerPot', 'bell', 'lantern', 'flagpole', 'dryingRack']);
 const INK = 'rgba(42,30,34,0.82)';

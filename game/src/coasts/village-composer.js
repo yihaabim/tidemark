@@ -98,6 +98,11 @@ export function composeVillage(tide) {
   const seaAt = backdrop.findIndex((p) => p.kind === 'sea');
   backdrop.find((p) => p.kind === 'mudflat').ground = look.ground;
   backdrop.splice(seaAt + 1, 0, { kind: 'skyline', coast: tide.coast.id, x: 0, y: 0, w: 600, h: 201, color: shade(palette.hillFar, -0.18) });
+  // The town across the bay climbs the far hill behind the sea; stars come out after dusk.
+  const lit = { night: 0.6, dusk: 0.45, lateSun: 0.12 }[tide.hourKey] ?? 0;
+  const sun = { x: palette.sunX, y: palette.sunY, w: palette.sunSize, h: palette.sunSize };
+  backdrop.splice(seaAt, 0, { kind: 'hillTown', coast: tide.coast.id, seed: tide.seed ^ 0x7a11, x: 0, y: 0, w: 600, h: 200, haze: palette.hillFar, ground: palette.hillNear, lit, sun });
+  if (night) backdrop.splice(1, 0, { kind: 'stars', seed: tide.seed ^ 0x57a5, count: tide.hourKey === 'night' ? 70 : 34, x: 0, y: 0, w: 600, h: 150 });
   return [
     ...backdrop,
     ...skyLayer(rng, palette, tide.hourKey === 'night'),
