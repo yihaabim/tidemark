@@ -8,6 +8,7 @@ import { cachedPictures, cachedThumb } from '../picture-cache.js';
 import { font, fitText, pill, wrapText } from '../canvas-text.js';
 import { roundRect } from '../props/shapes.js';
 import { COAST_STYLES } from '../coasts/coast-styles.js';
+import { COAST_TWISTS } from '../coast-twists.js';
 
 const GRID = { x: 30, y: 154, thumbW: 42, thumbH: Math.round((42 * SCENE_H) / SCENE_W), gap: 3, rowH: 57, labelH: 16 };
 const PER_ROW = TIDES_PER_COAST;
@@ -60,7 +61,8 @@ function drawCoastRow(ctx, coast, row, twinAt, best, focus, pictureScale) {
   const nameW = ctx.measureText(coast.name.toUpperCase()).width;
   const stars = tides.reduce((n, t) => n + (best[t.id] ?? 0), 0);
   const changes = tides.reduce((n, t) => n + t.changeCount, 0);
-  const facts = `${COAST_STYLES[coast.id].about} · tides ${first.number}–${last.number} · ${changes} changes · water every ${first.rungSeconds}→${last.rungSeconds} s · ★ ${stars}/${tides.length * 3}`;
+  const twist = COAST_TWISTS[coast.id];
+  const facts = `${twist ? `${twist.name} · ` : ''}${COAST_STYLES[coast.id].about} · tides ${first.number}–${last.number} · ${changes} changes · water every ${first.rungSeconds}→${last.rungSeconds} s · ★ ${stars}/${tides.length * 3}`;
   ctx.fillStyle = '#365066';
   fitText(ctx, facts, GRID.x + nw + 16 + nameW, y + 11, thumbX(PER_ROW) - GRID.x - nw - 22 - nameW, 11, 700);
   const scale = pictureScale * (GRID.thumbW / SCENE_W);
@@ -140,7 +142,8 @@ function drawPreview(ctx, twin, best, pictureScale) {
   });
   ctx.fillStyle = '#365066';
   font(ctx, 15, 600);
-  wrapText(ctx, `The coast: ${COAST_STYLES[tide.coast.id].about}.`, x + 16, ty + 50, w - 32, 19, 2);
+  const twist = COAST_TWISTS[tide.coast.id];
+  wrapText(ctx, `The coast: ${COAST_STYLES[tide.coast.id].about}.${twist ? ` ${twist.name}: ${twist.says}.` : ''}`, x + 16, ty + 50, w - 32, 19, 3);
   const b = best[tide.id] ?? 0;
   ctx.fillStyle = '#9a6b00';
   font(ctx, 18, 800);

@@ -6,6 +6,7 @@ import { drawWater, drawRungMarks } from './tide-water.js';
 import { drawFoundRing, drawFindPopup, drawLostTag, drawFlare, drawMiss, drawSplash, drawTwinCursor } from './find-marker.js';
 import { roundRect } from './props/shapes.js';
 import { drawLoupe } from './loupe-lens.js';
+import { drawTwist } from './coast-twists.js';
 
 // A moved change sits at its old place on the left and its new place on the right.
 const spotFor = (entry, side) => (side === 'left' && entry.d.spots[1] ? entry.d.spots[1] : entry.d.spots[0]);
@@ -104,6 +105,7 @@ export function drawPanels(ctx, hunt, view) {
     ctx.clip();
     ctx.drawImage(pictures[side], 0, 0, SCENE_W, SCENE_H);
     drawWater(ctx, hunt.tide.shownLevel, view.time);
+    if (!hunt.over) drawTwist(ctx, hunt, side === 'left' ? hunt.twin.leftProps : hunt.twin.rightProps, view.cursor, view.time);
     drawRungMarks(ctx, hunt.tide.rung);
     for (const e of hunt.ledger.entries) {
       if (e.status === 'found') drawFoundRing(ctx, spotFor(e, side), e.order, hunt.elapsed - e.at);

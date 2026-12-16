@@ -8,6 +8,27 @@ const colours = (family, not) => PALETTES[family].map((n) => PAINT[n]).filter((h
 const centre = (p) => propCentre(p);
 const at = (x, y, r) => ({ x: Math.round(x), y: Math.round(y), r: Math.round(Math.max(18, Math.min(44, r))) });
 const aOr = (word) => (/^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`);
+// A reworded sign changes as little as a sign painter's slip: its last noun gains or loses its plural
+// (or, with no noun to turn, it gains an exclamation mark).
+function plural(w) {
+  if (/IES$/.test(w)) return `${w.slice(0, -3)}Y`;
+  if (/(SH|CH)ES$/.test(w)) return w.slice(0, -2);
+  if (/S$/.test(w)) return w.slice(0, -1);
+  if (/[^AEIOU]Y$/.test(w)) return `${w.slice(0, -1)}IES`;
+  if (/(SH|CH)$/.test(w)) return `${w}ES`;
+  return `${w}S`;
+}
+
+function oneWordTurned(text, rng) {
+  const words = text.split(' ');
+  const nouns = words.map((w, i) => (/^[A-Z]{3,}$/.test(w) && !/(ED|LY)$/.test(w) && w !== 'OFF' ? i : -1)).filter((i) => i >= 0);
+  rng.int(0, 1);
+  if (!nouns.length) return `${text}!`;
+  const i = nouns[nouns.length - 1];
+  words[i] = plural(words[i]);
+  return words.join(' ');
+}
+
 const side = (dx) => (dx < 0 ? 'left' : 'right');
 
 function recolour(p, key, family, rng, text, hit) {
@@ -160,11 +181,17 @@ const simple = {
     { kind: 'flipped', target: p.id, text: `${p.label} now flies the other way`, hit: at(p.x + p.w / 2, p.y + p.h * 0.2, 26) },
   ],
   sign: (p, rng) => [
-    { kind: 'reworded', target: p.id, set: { text: rng.pick(['FRESH CRAB', 'FISH & SALT', 'OPEN LATE', 'TIDE INN', 'NETS MENDED'].filter((t) => t !== p.text)) }, text: `${p.label} was repainted with new words` },
+    (() => {
+      const text = oneWordTurned(p.text, rng);
+      return { kind: 'reworded', target: p.id, set: { text }, text: `${p.label} now reads ${text}` };
+    })(),
     recolour(p, 'color', 'bright', rng, (c) => `${p.label} got ${aOr(c)} board`),
     { kind: 'tilted', target: p.id, set: { tilt: rng.pick([-0.13, 0.13]) }, text: `${p.label} hangs crooked` },
   ],
-  sack: (p, rng) => [{ kind: 'reworded', target: p.id, set: { text: rng.pick(['SALT', 'SEA SALT', 'FISH', 'ROPE'].filter((t) => t !== p.text)) }, text: `${p.label} has a new word stamped on it` }],
+  sack: (p, rng) => {
+    const text = oneWordTurned(p.text, rng);
+    return [{ kind: 'reworded', target: p.id, set: { text }, text: `${p.label} is now stamped ${text}` }];
+  },
   crate: (p) => [{ kind: 'counted', target: p.id, set: { n: (p.n ?? 4) + ((p.n ?? 4) > 3 ? -1 : 1) }, text: `${p.label} holds a different number of fish` }],
   dryingRack: (p) => [{ kind: 'counted', target: p.id, set: { n: (p.n ?? 5) + ((p.n ?? 5) > 5 ? -1 : 1) }, text: `${p.label} has a different number of fish hanging`, hit: at(p.x + p.w / 2, p.y + p.h * 0.3, 40) }],
   net: (p) => [{ kind: 'counted', target: p.id, set: { floats: (p.floats ?? 4) + ((p.floats ?? 4) > 3 ? -1 : 1) }, text: `${p.label} has a different number of floats`, hit: at(p.x + p.w / 2, p.y + p.h * 0.86, 36) }],

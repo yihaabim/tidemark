@@ -8,18 +8,18 @@ const STEP = 0.05;
 
 // Each 'find' names a change by its place in the tide's plan (0 = the first change the planner chose).
 export const SHOT_SCRIPTS = {
-  // Cover: tide 142 at Lighthouse Point, all eighteen kinds in play, mid-hunt, a flare burning, the loupe up,
+  // Cover: tide 108 at the Ferry Slip, all eighteen kinds in play, mid-hunt, a flare burning, the loupe up,
   // the mud going under.
   hunt: {
-    tide: 142,
-    cursor: { x: 418, y: 326 },
-    steps: [[2, 'find', 0], [4, 'find', 3], [6, 'miss', 190, 150], [8.5, 'find', 9], [11, 'find', 2], [13.5, 'find', 12], [18.6, 'flare'], [19.8, 'find', 6], [20.35, 'loupe'], [20.4, 'end']],
+    tide: 108,
+    cursor: { x: 150, y: 318 },
+    steps: [[2, 'find', 0], [4, 'find', 3], [6, 'miss', 190, 150], [8.5, 'find', 2], [11, 'find', 4], [13.5, 'find', 13], [15.5, 'find', 1], [18.6, 'flare'], [19.8, 'find', 9], [20.35, 'loupe'], [20.4, 'end']],
   },
-  // The ferry slip, the moment three finds in a row push the water back.
+  // Lantern Pier after dark, lit only by its lamps, the moment three finds in a row push the water back.
   pushback: {
-    tide: 104,
-    cursor: { x: 372, y: 430 },
-    steps: [[1, 'find', 2], [2.5, 'find', 11], [4.5, 'miss', 120, 60], [7, 'find', 10], [10, 'find', 8], [14, 'find', 0], [14.6, 'end']],
+    tide: 71,
+    cursor: { x: 300, y: 300 },
+    steps: [[1, 'find', 5], [2.5, 'find', 9], [4.5, 'miss', 120, 60], [7, 'find', 12], [10, 'find', 7], [14, 'find', 10], [14.6, 'end']],
   },
   // The oyster beds' tide 80 played to its end, for the tide report.
   report: {

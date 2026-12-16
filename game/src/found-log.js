@@ -6,6 +6,7 @@ import { TIDES } from './tide-atlas.js';
 import { font, fitText, pill } from './canvas-text.js';
 import { rungThatCovers } from './report-diagnosis.js';
 import { CHROME } from './hud.js';
+import { twistOf } from './coast-twists.js';
 
 function drawSetLine(ctx, hunt) {
   const set = hunt.set;
@@ -14,7 +15,8 @@ function drawSetLine(ctx, hunt) {
   x += pill(ctx, `COAST ${set.coast.numeral}`, x, 652, 28, '#c2412d', '#ffffff', 16) + 10;
   // The kinds this tide hides: the new ones as gold pills, the rest as a count, so the line never overflows.
   const fresh = set.inCoast > 1 ? set.newKinds : [];
-  const pills = [...(fresh.length ? [fresh.length === 1 ? `NEW ${KIND_LABELS[fresh[0]]}` : `${fresh.length} NEW KINDS`] : []), `${set.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
+  const twist = twistOf(set);
+  const pills = [...(twist ? [twist.name] : []), ...(fresh.length ? [fresh.length === 1 ? `NEW ${KIND_LABELS[fresh[0]]}` : `${fresh.length} NEW KINDS`] : []), `${set.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
   font(ctx, 12, 800);
   const pillsW = pills.reduce((w, label) => w + ctx.measureText(label).width + 20 + 5, 0);
   const name = `${set.name} · ${set.hour} · ${hunt.ledger.entries.length} changes · tide every ${set.rungSeconds} s`;
@@ -23,8 +25,9 @@ function drawSetLine(ctx, hunt) {
   font(ctx, used, 800);
   x = Math.max(x + ctx.measureText(name).width + 12, 1250 - pillsW);
   pills.forEach((label, i) => {
-    const isNew = fresh.length > 0 && i === 0;
-    x += pill(ctx, label, x, 655, 22, isNew ? '#ffc83d' : 'rgba(255,255,255,0.14)', isNew ? '#123a4f' : CHROME.text, 12, 800) + 5;
+    const isNew = fresh.length > 0 && i === (twist ? 1 : 0);
+    const isTwist = twist && i === 0;
+    x += pill(ctx, label, x, 655, 22, isTwist ? '#7fd3e8' : isNew ? '#ffc83d' : 'rgba(255,255,255,0.14)', isNew || isTwist ? '#123a4f' : CHROME.text, 12, 800) + 5;
   });
 }
 
