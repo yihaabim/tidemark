@@ -1,4 +1,4 @@
-// The coast atlas: 4 coasts × 12 tides = 48 tides, each a seeded village with its own hour of day.
+// The coast atlas: 8 coasts × 18 tides = 144 tides, each a seeded village with its own hour of day.
 // Along each coast the tide ladder climbs: more changes, a faster tide, and three new kinds of change
 // every three tides. Every number the atlas screen and the HUD print is counted from this list.
 import { kindsForTide } from './change-codex.js';
@@ -8,9 +8,13 @@ export const COASTS = [
   { id: 'boatyard', numeral: 'II', name: 'Mudflat Boatyard', hours: ['morning', 'noon', 'afternoon'] },
   { id: 'salt-racks', numeral: 'III', name: 'Salt-Fish Racks', hours: ['noon', 'afternoon', 'lateSun'] },
   { id: 'lantern-pier', numeral: 'IV', name: 'Lantern Pier', hours: ['lateSun', 'dusk', 'night'] },
+  { id: 'oyster-beds', numeral: 'V', name: 'Oyster Beds', hours: ['morning', 'noon', 'afternoon'] },
+  { id: 'ferry-slip', numeral: 'VI', name: 'Ferry Slip', hours: ['noon', 'afternoon', 'dusk'] },
+  { id: 'smokehouse-row', numeral: 'VII', name: 'Smokehouse Row', hours: ['dawn', 'morning', 'lateSun'] },
+  { id: 'lighthouse-point', numeral: 'VIII', name: 'Lighthouse Point', hours: ['dusk', 'night', 'dawn'] },
 ];
 
-export const TIDES_PER_COAST = 12;
+export const TIDES_PER_COAST = 18;
 
 export const HOUR_NAMES = {
   dawn: 'Dawn ebb',
@@ -35,8 +39,8 @@ function makeTide(coast, coastIndex, inCoast) {
     name: coast.name,
     hourKey,
     hour: HOUR_NAMES[hourKey],
-    changeCount: Math.min(14, 8 + Math.floor((inCoast - 1) / 2) + Math.floor(coastIndex / 2)),
-    rungSeconds: Math.max(7, 15 - Math.floor(((inCoast - 1) * 6) / 11) - coastIndex),
+    changeCount: Math.min(14, 8 + Math.floor((inCoast - 1) / 3) + Math.floor(coastIndex / 3)),
+    rungSeconds: Math.max(7, 15 - Math.floor(((inCoast - 1) * 5) / 17) - Math.floor(coastIndex / 2)),
     kinds,
     newKinds: kinds.filter((k) => !before.includes(k)),
     seed: 7919 * number + 17,

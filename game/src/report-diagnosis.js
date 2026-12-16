@@ -39,9 +39,9 @@ export function diagnose(hunt) {
     const firstRung = Math.min(...lost.map((e) => rungThatCovers(highestSpotY(e))));
     const times = lost.filter((e) => zoneOf(highestSpotY(e)) === zone).map((e) => clock(e.at)).join(', ');
     const who = count === lost.length ? (count === 1 ? 'The lost change' : count === 2 ? 'Both lost changes' : `All ${count} lost changes`) : `${count} of ${lost.length} lost changes`;
-    lines.push({ tag: 'WHY', text: `${who} sat on ${zone}, below the rung-${firstRung} line; the tide took them at ${times}.` });
+    lines.push({ tag: 'WHY', text: `${who} sat on ${zone}, below the rung-${firstRung} line; the tide took ${count === 1 ? 'it' : 'them'} at ${times}.` });
     const missedPoints = lost.length * pointsForFind(1);
-    lines.push({ tag: 'COST', text: `${lost.length} finds and at least ${missedPoints} points gone: ${stars} star${stars === 1 ? '' : 's'} instead of 3.` });
+    lines.push({ tag: 'COST', text: `${lost.length} find${lost.length === 1 ? '' : 's'} and at least ${missedPoints} points gone: ${stars} star${stars === 1 ? '' : 's'} instead of 3.` });
     const fix = zone === 'the mudflat'
       ? `Sweep the mudflat first: it is under by rung ${rungThatCovers(401)}, the boardwalk holds until rung ${rungThatCovers(320)}.`
       : hunt.wrongClicks >= 3

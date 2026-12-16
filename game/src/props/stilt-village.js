@@ -1,6 +1,13 @@
 // Drawers for the village on stilts: houses, the boardwalk, stalls, laundry, bunting, signs and people.
 import { fillCircle, fillEllipse, fillPoly, line, outline, roundRect, shade } from './shapes.js';
 
+// Chimney smoke, soft and see-through, laid behind the house without an ink line.
+function chimneySmoke(ctx, p, w, h) {
+  if (!p.smoke || !p.chimney) return;
+  const roofH = h * (p.bodyShare ?? 0.55) * 0.42;
+  for (let i = 0; i < 3; i++) fillCircle(ctx, w * 0.7 + 7 + i * 6, roofH * 0.12 - 12 - i * 11, 6 + i * 2, `rgba(225,225,225,${0.75 - i * 0.15})`);
+}
+
 function stiltHouse(ctx, p, w, h) {
   const bodyH = h * (p.bodyShare ?? 0.55);
   const roofH = bodyH * 0.42;
@@ -30,6 +37,13 @@ function stiltHouse(ctx, p, w, h) {
   }
   ctx.strokeStyle = shade(p.wall, -0.4);
   ctx.strokeRect(4, wallTop, w - 8, wallH);
+  // A chimney stack behind the roof slope, and its smoke when the fire is lit.
+  if (p.chimney) {
+    ctx.fillStyle = '#9a4b3a';
+    ctx.fillRect(w * 0.7, roofH * 0.12, 13, roofH * 0.6);
+    ctx.fillStyle = '#5e2d22';
+    ctx.fillRect(w * 0.7 - 2, roofH * 0.12 - 4, 17, 5);
+  }
   // Roof with shingle rows.
   fillPoly(ctx, [-6, roofH + 2, w / 2, 0, w + 6, roofH + 2], p.roof);
   ctx.save();
@@ -69,6 +83,18 @@ function stiltHouse(ctx, p, w, h) {
     line(ctx, wx, wy + 11, wx + 26, wy + 11, shade(p.wall, -0.5), 1.5);
   }
   const d = parts.door;
+  // The house number on a little plaque above the door.
+  if (p.number) {
+    ctx.fillStyle = '#fbf4e4';
+    roundRect(ctx, d.x + d.w / 2 - 10, d.y - 15, 20, 12, 3);
+    ctx.fill();
+    outline(ctx, shade(p.wall, -0.5), 1);
+    ctx.fillStyle = '#1d2b3a';
+    ctx.font = '800 9px Inter, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(p.number), d.x + d.w / 2, d.y - 6);
+    ctx.textAlign = 'left';
+  }
   if (p.doorOpen) {
     ctx.fillStyle = '#2a1d14';
     roundRect(ctx, d.x, d.y, d.w, d.h, 6);
@@ -130,7 +156,12 @@ function stall(ctx, p, w, h) {
   line(ctx, 6, awningH, 6, h, '#5e4128', 4);
   line(ctx, w - 6, awningH, w - 6, h, '#5e4128', 4);
   const n = p.stripeCount ?? 7;
-  for (let i = 0; i < n; i++) {
+  if (p.rolled) {
+    // The awning rolled up into a tube under the top rail.
+    for (let i = 0; i < n; i++) fillPoly(ctx, [(i * w) / n, 0, ((i + 1) * w) / n, 0, ((i + 1) * w) / n, 12, (i * w) / n, 12], p.stripes[i % 2]);
+    line(ctx, 0, 12, w, 12, '#5e4128', 2);
+  }
+  for (let i = 0; i < (p.rolled ? 0 : n); i++) {
     const x0 = (i * w) / n;
     fillPoly(ctx, [x0, 0, x0 + w / n, 0, x0 + w / n, awningH, x0, awningH], p.stripes[i % 2]);
     ctx.fillStyle = p.stripes[i % 2];
@@ -199,6 +230,7 @@ function bunting(ctx, p, w, h) {
 
 function flagpole(ctx, p, w, h) {
   line(ctx, 2, 0, 2, h, '#5b4a3a', 3);
+  if (p.half) ctx.translate(0, h * 0.42);
   ctx.fillStyle = p.color;
   ctx.beginPath();
   ctx.moveTo(3, 2);
@@ -222,8 +254,10 @@ function person(ctx, p, w, h) {
   line(ctx, w * 0.75, h * 0.4, w * 0.98, h * 0.58, p.shirt, 4);
   line(ctx, w * 0.25, h * 0.4, w * 0.08, h * 0.6, p.shirt, 4);
   fillCircle(ctx, w * 0.5, h * 0.24, w * 0.2, '#c98d62');
-  fillEllipse(ctx, w * 0.5, h * 0.13, w * 0.52, h * 0.06, p.hat);
-  fillPoly(ctx, [w * 0.3, h * 0.13, w * 0.5, 0, w * 0.7, h * 0.13], shade(p.hat, -0.12));
+  if (p.hat) {
+    fillEllipse(ctx, w * 0.5, h * 0.13, w * 0.52, h * 0.06, p.hat);
+    fillPoly(ctx, [w * 0.3, h * 0.13, w * 0.5, 0, w * 0.7, h * 0.13], shade(p.hat, -0.12));
+  } else fillEllipse(ctx, w * 0.5, h * 0.17, w * 0.21, h * 0.07, '#3a2a20');
   if (p.carry) fillEllipse(ctx, w * 0.98, h * 0.62, w * 0.22, h * 0.1, p.carry);
 }
 
@@ -250,15 +284,21 @@ function bell(ctx, p, w, h) {
   fillCircle(ctx, w / 2, h * 0.58, 3, '#6b4a1c');
 }
 
+function lanternGlow(ctx, p, w, h) {
+  if (p.lit !== false) fillCircle(ctx, w * 0.85, h * 0.45, w * 0.55, 'rgba(255,214,120,0.35)');
+}
+
 // A lamp on a post along the boardwalk; unlit it is a dark glass box.
 function lantern(ctx, p, w, h) {
   line(ctx, w / 2, h * 0.3, w / 2, h, '#4a3b2c', 3);
   line(ctx, w / 2, h * 0.3, w * 0.85, h * 0.3, '#4a3b2c', 2);
-  if (p.lit !== false) fillCircle(ctx, w * 0.85, h * 0.45, w * 0.55, 'rgba(255,214,120,0.35)');
   roundRect(ctx, w * 0.62, h * 0.3, w * 0.46, h * 0.28, 3);
   ctx.fillStyle = p.lit === false ? '#3a4652' : '#ffd36a';
   ctx.fill();
   outline(ctx, p.color ?? '#7a2d1c', 2);
 }
+
+stiltHouse.glow = chimneySmoke;
+lantern.glow = lanternGlow;
 
 export const STILT_VILLAGE = { stiltHouse, boardwalk, ladder, stall, sign, laundry, bunting, flagpole, flowerPot, person, cat, bell, lantern };

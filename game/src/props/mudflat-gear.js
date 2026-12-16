@@ -6,8 +6,21 @@ function boat(ctx, p, w, h) {
   const deck = h * (p.sail ? 0.55 : 0.3);
   if (p.sail) {
     line(ctx, w * 0.45, 0, w * 0.45, deck, '#5b4a3a', 3);
-    fillPoly(ctx, [w * 0.47, 4, w * 0.47, deck - 4, w * 0.85, deck - 4], p.sail);
-    fillPoly(ctx, [w * 0.43, 10, w * 0.43, deck - 4, w * 0.18, deck - 4], shade(p.sail, -0.1));
+    if (p.sailDown) {
+      // Sails lowered and furled along the boom.
+      fillEllipse(ctx, w * 0.62, deck - 7, w * 0.2, 4, p.sail);
+      fillEllipse(ctx, w * 0.3, deck - 7, w * 0.13, 4, shade(p.sail, -0.1));
+    } else {
+      fillPoly(ctx, [w * 0.47, 4, w * 0.47, deck - 4, w * 0.85, deck - 4], p.sail);
+      fillPoly(ctx, [w * 0.43, 10, w * 0.43, deck - 4, w * 0.18, deck - 4], shade(p.sail, -0.1));
+    }
+  }
+  if (p.pennant) {
+    // A pennant on a short staff at the stern (or the masthead of a sailing boat).
+    const px = p.sail ? w * 0.45 : w * 0.12;
+    const py = p.sail ? 0 : deck - h * 0.32;
+    if (!p.sail) line(ctx, px, py, px, deck, '#5b4a3a', 2);
+    fillPoly(ctx, [px, py, px + 20, py + 5, px, py + 10], p.pennant);
   }
   if (p.cabin) {
     ctx.fillStyle = p.cabin;
@@ -27,6 +40,20 @@ function boat(ctx, p, w, h) {
   outline(ctx, shade(p.hull, -0.5), 2);
   line(ctx, w * 0.03, deck + (h - deck) * 0.3, w * 0.97, deck + (h - deck) * 0.2, p.stripe ?? '#ffffff', 3);
   if (p.twinStripe) line(ctx, w * 0.1, deck + (h - deck) * 0.55, w * 0.9, deck + (h - deck) * 0.47, p.stripe ?? '#ffffff', 3);
+  if (p.number) {
+    // The registration plate on the bow quarter.
+    ctx.fillStyle = '#fbf4e4';
+    roundRect(ctx, w * 0.6, deck + 1, 24, 12, 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(w * 0.6 + 12, deck + 11);
+    if (p.flip) ctx.scale(-1, 1);
+    ctx.fillStyle = '#1d2b3a';
+    ctx.font = '800 10px Inter, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(p.number), 0, 0);
+    ctx.restore();
+  }
   if (p.eye) {
     fillCircle(ctx, w * 0.86, deck + (h - deck) * 0.45, 4, '#ffffff');
     fillCircle(ctx, w * 0.865, deck + (h - deck) * 0.45, 2, '#1d2b3a');

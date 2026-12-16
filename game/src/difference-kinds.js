@@ -1,4 +1,4 @@
-// How each of the 12 kinds of change rewrites the left picture into the right one, and where a click
+// How each of the 18 kinds of change rewrites the left picture into the right one, and where a click
 // finds it. A difference names its kind, the prop(s) it touches and a line of narration for the log.
 import { propCentre } from './props/paint-prop.js';
 
@@ -15,7 +15,24 @@ const REWRITE = {
   lit: (prop, d) => Object.assign(prop, d.set),
   opened: (prop, d) => Object.assign(prop, d.set),
   patterned: (prop, d) => Object.assign(prop, d.set),
+  tilted: (prop, d) => Object.assign(prop, d.set),
+  numbered: (prop, d) => Object.assign(prop, d.set),
+  missing: (prop, d) => Object.assign(prop, d.set),
+  extra: (prop, d) => Object.assign(prop, d.set),
+  raised: (prop, d) => Object.assign(prop, d.set),
 };
+
+// Two props trade places: each stands where the other stood, feet on the same line.
+function trade(byId, d) {
+  const [a, b] = d.targets.map((id) => byId.get(id));
+  if (!a || !b) throw new Error(`difference ${d.id} moves a missing prop`);
+  const at = (p) => ({ cx: p.x + p.w / 2, foot: p.y + p.h });
+  const [pa, pb] = [at(a), at(b)];
+  a.x = Math.round(pb.cx - a.w / 2);
+  a.y = Math.round(pb.foot - a.h);
+  b.x = Math.round(pa.cx - b.w / 2);
+  b.y = Math.round(pa.foot - b.h);
+}
 
 // Two props trade one property (a shirt, a hull colour): both places count as the find.
 function swap(byId, d) {
@@ -46,6 +63,10 @@ export function applyDifferences(props, differences) {
       swap(byId, d);
       continue;
     }
+    if (d.kind === 'relocated') {
+      trade(byId, d);
+      continue;
+    }
     const prop = byId.get(d.target);
     if (!prop) throw new Error(`difference ${d.id} targets missing prop ${d.target}`);
     REWRITE[d.kind](prop, d);
@@ -60,7 +81,7 @@ export function differenceSpots(leftProps, rightProps, d) {
   if (d.hits) return d.hits.map((h) => ({ x: h.x, y: h.y, r: h.r }));
   if (d.hit) return [{ x: d.hit.x, y: d.hit.y, r: d.hit.r }];
   const find = (list, id) => list.find((p) => p.id === id);
-  if (d.kind === 'swapped') return d.targets.map((id) => {
+  if (d.kind === 'swapped' || d.kind === 'relocated') return d.targets.map((id) => {
     const c = propCentre(find(rightProps, id));
     return { x: c.x, y: c.y, r: clampRadius(c.r) };
   });

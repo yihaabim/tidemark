@@ -1,9 +1,9 @@
-// The bottom strip: which tide of the atlas and how hard, the narrated log of every find and every loss, and the rules
+// The bottom strip: which tide of the atlas and how hard, the tray of every change found, lost or hidden, and the rules
 // with their numbers.
 import { TIDE, COLORS } from './config.js';
 import { KIND_LABELS, CHANGE_KINDS } from './change-codex.js';
 import { TIDES } from './tide-atlas.js';
-import { font, fitText, pill, wrapLines } from './canvas-text.js';
+import { font, fitText, pill } from './canvas-text.js';
 import { rungThatCovers } from './report-diagnosis.js';
 
 function drawSetLine(ctx, hunt) {
@@ -13,7 +13,7 @@ function drawSetLine(ctx, hunt) {
   x += pill(ctx, `COAST ${set.coast.numeral}`, x, 652, 28, '#9a2f1d', '#ffffff', 16) + 10;
   // The kinds this tide hides: the new ones as gold pills, the rest as a count, so the line never overflows.
   const fresh = set.inCoast > 1 ? set.newKinds : [];
-  const pills = [...fresh.map((k) => `NEW ${KIND_LABELS[k]}`), `${set.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
+  const pills = [...(fresh.length ? [fresh.length === 1 ? `NEW ${KIND_LABELS[fresh[0]]}` : `${fresh.length} NEW KINDS`] : []), `${set.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
   font(ctx, 12, 800);
   const pillsW = pills.reduce((w, label) => w + ctx.measureText(label).width + 20 + 5, 0);
   const name = `${set.name} · ${set.hour} · ${hunt.ledger.entries.length} changes · tide every ${set.rungSeconds} s`;
@@ -22,31 +22,87 @@ function drawSetLine(ctx, hunt) {
   font(ctx, used, 800);
   x = Math.max(x + ctx.measureText(name).width + 12, 1250 - pillsW);
   pills.forEach((label, i) => {
-    const isNew = i < fresh.length;
+    const isNew = fresh.length > 0 && i === 0;
     x += pill(ctx, label, x, 655, 22, isNew ? '#ffc83d' : 'rgba(18,58,79,0.12)', '#123a4f', 12, 800) + 5;
   });
 }
 
-function drawLog(ctx, hunt) {
-  const found = hunt.ledger.entries.filter((e) => e.status === 'found').sort((a, b) => a.order - b.order);
-  const lost = hunt.ledger.entries.filter((e) => e.status === 'lost').sort((a, b) => a.at - b.at);
-  font(ctx, 17, 600);
-  const parts = found.map((e) => `${e.order}. ${e.d.text}`);
-  const foundText = parts.length ? parts.join('  ·  ') : 'nothing yet: the mudflat goes under first';
+// The tide's tray: one slot per change, found ones numbered with their kind, lost ones struck out in red,
+// the rest still hidden; then the last find and the losses in words.
+function drawTray(ctx, hunt) {
+  const entries = hunt.ledger.entries;
+  const found = entries.filter((e) => e.status === 'found').sort((a, b) => a.order - b.order);
+  const lost = entries.filter((e) => e.status === 'lost').sort((a, b) => a.at - b.at);
+  const slots = [...found, ...lost, ...entries.filter((e) => e.status !== 'found' && e.status !== 'lost')];
+  const x0 = 30;
+  const y = 686;
+  const slotW = Math.min(96, 1220 / slots.length);
+  slots.forEach((e, i) => {
+    const cx = x0 + i * slotW + slotW / 2;
+    const state = e.status === 'found' ? 'found' : e.status === 'lost' ? 'lost' : 'hidden';
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, y + 15, 14, 0, Math.PI * 2);
+    if (state === 'found') {
+      ctx.fillStyle = '#ffd23f';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#123a4f';
+      ctx.stroke();
+      ctx.fillStyle = '#123a4f';
+      font(ctx, 15, 800);
+      ctx.textAlign = 'center';
+      ctx.fillText(String(e.order), cx, y + 20);
+    } else if (state === 'lost') {
+      ctx.fillStyle = COLORS.lost;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 6, y + 9);
+      ctx.lineTo(cx + 6, y + 21);
+      ctx.moveTo(cx + 6, y + 9);
+      ctx.lineTo(cx - 6, y + 21);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(18,58,79,0.06)';
+      ctx.fill();
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(18,58,79,0.45)';
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(18,58,79,0.55)';
+      font(ctx, 15, 800);
+      ctx.textAlign = 'center';
+      ctx.fillText('?', cx, y + 20);
+    }
+    ctx.restore();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = state === 'found' ? '#123a4f' : state === 'lost' ? COLORS.lost : 'rgba(18,58,79,0.5)';
+    const label = state === 'hidden' ? 'HIDDEN' : KIND_LABELS[e.d.kind];
+    let size = 10;
+    font(ctx, size, 800);
+    while (size > 7 && ctx.measureText(label).width > slotW - 4) font(ctx, --size, 800);
+    ctx.fillText(label, cx, y + 44);
+    ctx.textAlign = 'left';
+  });
+  const last = found[found.length - 1];
+  let x = 30;
+  const ly = 757;
+  font(ctx, 15, 800);
   ctx.fillStyle = '#1d5a33';
-  font(ctx, 17, 800);
-  ctx.fillText('FOUND', 30, 704);
+  const head = last ? `LAST FIND ${last.order}` : 'NOTHING FOUND YET';
+  ctx.fillText(head, x, ly);
+  x += ctx.measureText(head).width + 10;
+  const lostText = lost.map((e) => `${e.d.text} (rung ${rungThatCovers(Math.min(...e.d.spots.map((s) => s.y)))})`).join('  ·  ');
+  const room = lost.length ? 560 : 1220 - x;
   ctx.fillStyle = '#1d2b3a';
-  font(ctx, 16, 600);
-  const lines = wrapLines(ctx, foundText, 1140);
-  lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, 100, 704 + i * 21));
+  fitText(ctx, last ? last.d.text : 'the mudflat goes under first', x, ly, room - (x - 30), 15, 600);
   if (lost.length) {
-    const y = 704 + Math.min(2, lines.length) * 21;
     ctx.fillStyle = COLORS.lost;
-    font(ctx, 17, 800);
-    ctx.fillText('LOST', 30, y);
-    font(ctx, 17, 600);
-    fitText(ctx, lost.map((e) => `${e.d.text} (rung ${rungThatCovers(Math.min(...e.d.spots.map((s) => s.y)))})`).join('  ·  '), 100, y, 1150, 17, 600);
+    font(ctx, 15, 800);
+    ctx.fillText('LOST', 610, ly);
+    fitText(ctx, lostText, 660, ly, 590, 15, 600);
   }
 }
 
@@ -80,6 +136,6 @@ function drawRules(ctx) {
 
 export function drawFoundLog(ctx, hunt) {
   drawSetLine(ctx, hunt);
-  drawLog(ctx, hunt);
+  drawTray(ctx, hunt);
   drawRules(ctx);
 }

@@ -9,28 +9,86 @@ import { roundRect } from './props/shapes.js';
 // A moved change sits at its old place on the left and its new place on the right.
 const spotFor = (entry, side) => (side === 'left' && entry.d.spots[1] ? entry.d.spots[1] : entry.d.spots[0]);
 
+// A frame of weathered ship's timber: grain along each side, a brass fillet round the picture and a riveted
+// brass plate on every corner.
 function drawFrame(ctx, panel) {
+  const { x, y, w, h } = panel;
+  const t = 9;
   ctx.save();
-  ctx.shadowColor = 'rgba(60,40,20,0.35)';
-  ctx.shadowBlur = 14;
-  ctx.shadowOffsetY = 5;
-  ctx.fillStyle = '#6b4a2c';
-  roundRect(ctx, panel.x - 8, panel.y - 8, panel.w + 16, panel.h + 16, 10);
+  ctx.shadowColor = 'rgba(60,40,20,0.4)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = '#5a3b22';
+  roundRect(ctx, x - t, y - t, w + t * 2, h + t * 2, 8);
   ctx.fill();
   ctx.restore();
-  ctx.fillStyle = '#a7774a';
-  roundRect(ctx, panel.x - 4, panel.y - 4, panel.w + 8, panel.h + 8, 6);
+  const wood = ctx.createLinearGradient(0, y - t, 0, y + h + t);
+  wood.addColorStop(0, '#7d5532');
+  wood.addColorStop(0.5, '#6a4527');
+  wood.addColorStop(1, '#583820');
+  ctx.fillStyle = wood;
+  roundRect(ctx, x - t + 2, y - t + 2, w + t * 2 - 4, h + t * 2 - 4, 7);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(40,24,12,0.35)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 3; i++) {
+    const o = 2.5 + i * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x - t + 10, y - t + o);
+    ctx.bezierCurveTo(x + w * 0.3, y - t + o + 2, x + w * 0.6, y - t + o - 2, x + w + t - 10, y - t + o);
+    ctx.moveTo(x - t + 10, y + h + o - 1);
+    ctx.bezierCurveTo(x + w * 0.3, y + h + o + 1, x + w * 0.7, y + h + o - 3, x + w + t - 10, y + h + o - 1);
+    ctx.moveTo(x - t + o, y - t + 10);
+    ctx.bezierCurveTo(x - t + o + 2, y + h * 0.4, x - t + o - 2, y + h * 0.7, x - t + o, y + h + t - 10);
+    ctx.moveTo(x + w + o - 1, y - t + 10);
+    ctx.bezierCurveTo(x + w + o + 1, y + h * 0.3, x + w + o - 2, y + h * 0.6, x + w + o - 1, y + h + t - 10);
+    ctx.stroke();
+  }
+  const brass = ctx.createLinearGradient(x, y - 4, x, y + h + 4);
+  brass.addColorStop(0, '#f2d27a');
+  brass.addColorStop(0.5, '#c99a3c');
+  brass.addColorStop(1, '#e7c160');
+  ctx.fillStyle = brass;
+  ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+  ctx.strokeStyle = '#7a5a1c';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - 4.5, y - 4.5, w + 9, h + 9);
+  for (const [cx, cy] of [[x - t, y - t], [x + w + t, y - t], [x - t, y + h + t], [x + w + t, y + h + t]]) {
+    const sx = cx < x ? 1 : -1;
+    const sy = cy < y ? 1 : -1;
+    ctx.fillStyle = '#d8b25a';
+    ctx.beginPath();
+    ctx.moveTo(cx + sx * 2, cy + sy * 2);
+    ctx.lineTo(cx + sx * 19, cy + sy * 2);
+    ctx.lineTo(cx + sx * 2, cy + sy * 19);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#7a5a1c';
+    ctx.stroke();
+    for (const [rx, ry] of [[5, 5], [12, 4], [4, 12]]) {
+      ctx.fillStyle = '#8a6a2a';
+      ctx.beginPath();
+      ctx.arc(cx + sx * rx, cy + sy * ry, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 }
 
+// The picture's name on a small brass plaque in its top corner.
 function drawLabel(ctx, text) {
-  ctx.font = `800 13px ${FONT_UI}`;
-  const w = ctx.measureText(text).width + 16;
-  ctx.fillStyle = 'rgba(18,58,79,0.82)';
-  roundRect(ctx, 8, 8, w, 22, 11);
+  ctx.font = `800 12px ${FONT_UI}`;
+  const w = ctx.measureText(text).width + 18;
+  const g = ctx.createLinearGradient(0, 8, 0, 30);
+  g.addColorStop(0, '#f6dc8e');
+  g.addColorStop(1, '#c99a3c');
+  ctx.fillStyle = g;
+  roundRect(ctx, 8, 8, w, 22, 4);
   ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.fillText(text, 16, 24);
+  ctx.strokeStyle = '#6e4f16';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#3b2a0c';
+  ctx.fillText(text, 17, 23.5);
 }
 
 export function drawPanels(ctx, hunt, view) {

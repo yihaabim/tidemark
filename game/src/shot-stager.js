@@ -5,13 +5,13 @@ import { playShotScript } from './shot-scripts.js';
 
 const FROZEN_TIME = 1.3;
 
-// The atlas shot shows a player part-way through coast I and into coast II.
-const SHOWN_BEST = Object.fromEntries([3, 3, 2, 3, 2, 3, 1, 2, 3, 2, 1, 2, 3, 2].map((stars, i) => [`tide-${i + 1}`, stars]));
+// The atlas shot shows a player through coast I and part-way into coast II.
+const SHOWN_BEST = Object.fromEntries([3, 3, 2, 3, 2, 3, 1, 2, 3, 2, 1, 2, 3, 2, 3, 2, 3, 3, 2, 3, 1, 2].map((stars, i) => [`tide-${i + 1}`, stars]));
 
 export function stageShot(name) {
   const flow = createFlow();
   if (name === 'table') {
-    flow.focus = 21;
+    flow.focus = 22;
     return { flow, view: { time: FROZEN_TIME, best: SHOWN_BEST, cursor: null } };
   }
   const { hunt, cursor } = playShotScript(name);

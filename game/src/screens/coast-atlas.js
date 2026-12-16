@@ -1,15 +1,15 @@
-// The coast atlas: every tide of the game on one screen. Four coasts, twelve tides each, as thumbnails of
-// their left-hand paintings; the focused tide shown large with its twin; the change codex; the tide rules.
+// The coast atlas: every tide of the game on one screen. Eight coasts, eighteen tides each, as thumbnails
+// of their left-hand paintings; the focused tide shown large with its twin; the change codex; the tide rules.
 // Every number printed here is counted from the atlas, the codex and the tide rules, never typed in.
 import { TIDE, FONT_TITLE, SCENE_W, SCENE_H } from '../config.js';
-import { TIDES, COASTS, ATLAS_TOTALS } from '../tide-atlas.js';
+import { TIDES, COASTS, ATLAS_TOTALS, TIDES_PER_COAST } from '../tide-atlas.js';
 import { CHANGE_KINDS, KIND_LABELS, tideThatUnlocks } from '../change-codex.js';
 import { cachedPictures, cachedThumb } from '../picture-cache.js';
 import { font, fitText, pill, wrapText } from '../canvas-text.js';
 import { roundRect } from '../props/shapes.js';
 
-const GRID = { x: 30, y: 158, thumbW: 64, thumbH: Math.round((64 * SCENE_H) / SCENE_W), gap: 4, rowH: 112, labelH: 24 };
-const PER_ROW = 12;
+const GRID = { x: 30, y: 154, thumbW: 42, thumbH: Math.round((42 * SCENE_H) / SCENE_W), gap: 3, rowH: 57, labelH: 16 };
+const PER_ROW = TIDES_PER_COAST;
 const PREVIEW = { x: 866, y: 158, w: 384, h: 446 };
 const thumbX = (col) => GRID.x + col * (GRID.thumbW + GRID.gap);
 const thumbY = (row) => GRID.y + row * GRID.rowH + GRID.labelH;
@@ -50,40 +50,48 @@ function drawCoastRow(ctx, coast, row, twinAt, best, focus, pictureScale) {
   const first = tides[0];
   const last = tides[tides.length - 1];
   const y = GRID.y + row * GRID.rowH;
-  pill(ctx, coast.numeral, GRID.x, y, 20, '#9a2f1d', '#ffffff', 13, 800);
+  pill(ctx, coast.numeral, GRID.x, y - 1, 15, '#9a2f1d', '#ffffff', 10, 800);
+  font(ctx, 10, 800);
+  const nw = ctx.measureText(coast.numeral).width + 20;
   ctx.fillStyle = '#123a4f';
-  font(ctx, 16, 800);
-  ctx.fillText(coast.name.toUpperCase(), GRID.x + 34, y + 16);
+  font(ctx, 13, 800);
+  ctx.fillText(coast.name.toUpperCase(), GRID.x + nw + 6, y + 11);
   const nameW = ctx.measureText(coast.name.toUpperCase()).width;
   const stars = tides.reduce((n, t) => n + (best[t.id] ?? 0), 0);
-  const facts = `tides ${first.number}–${last.number} · ${first.changeCount}→${last.changeCount} changes · water every ${first.rungSeconds}→${last.rungSeconds} s · ★ ${stars}/${tides.length * 3}`;
+  const changes = tides.reduce((n, t) => n + t.changeCount, 0);
+  const facts = `tides ${first.number}–${last.number} · ${changes} changes · ${first.changeCount}→${last.changeCount} a tide · water every ${first.rungSeconds}→${last.rungSeconds} s · ★ ${stars}/${tides.length * 3}`;
   ctx.fillStyle = '#365066';
-  fitText(ctx, facts, GRID.x + 44 + nameW, y + 16, thumbX(PER_ROW) - GRID.x - 50 - nameW, 13, 700);
+  fitText(ctx, facts, GRID.x + nw + 16 + nameW, y + 11, thumbX(PER_ROW) - GRID.x - nw - 22 - nameW, 11, 700);
+  const scale = pictureScale * (GRID.thumbW / SCENE_W);
   tides.forEach((tide, col) => {
     const i = tide.number - 1;
     const x = thumbX(col);
     const ty = thumbY(row);
-    const scale = pictureScale * (GRID.thumbW / SCENE_W);
     ctx.fillStyle = '#6b4a2c';
-    ctx.fillRect(x - 2, ty - 2, GRID.thumbW + 4, GRID.thumbH + 4);
+    ctx.fillRect(x - 1.5, ty - 1.5, GRID.thumbW + 3, GRID.thumbH + 3);
     ctx.drawImage(cachedThumb(twinAt(i), scale), x, ty, GRID.thumbW, GRID.thumbH);
-    if (i === focus) {
-      ctx.strokeStyle = '#ffc83d';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(x - 3, ty - 3, GRID.thumbW + 6, GRID.thumbH + 6);
-    }
     ctx.fillStyle = 'rgba(18,58,79,0.85)';
-    roundRect(ctx, x + 2, ty + 2, 24, 15, 5);
+    roundRect(ctx, x + 1, ty + 1, 19, 11, 3);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    font(ctx, 11, 800);
+    font(ctx, 8, 800);
     ctx.textAlign = 'center';
-    ctx.fillText(String(tide.number), x + 14, ty + 13);
+    ctx.fillText(String(tide.number), x + 10.5, ty + 9.5);
     const b = best[tide.id] ?? 0;
-    ctx.fillStyle = b ? '#9a6b00' : 'rgba(54,80,102,0.55)';
-    font(ctx, b ? 13 : 11, 800);
-    ctx.fillText(b ? starText(b) : `${tide.changeCount} · ${tide.rungSeconds}s`, x + GRID.thumbW / 2, ty + GRID.thumbH + 15);
+    if (b) {
+      ctx.fillStyle = 'rgba(255,250,240,0.9)';
+      roundRect(ctx, x + GRID.thumbW / 2 - 13, ty + GRID.thumbH - 11, 26, 10, 3);
+      ctx.fill();
+      ctx.fillStyle = '#9a6b00';
+      font(ctx, 8, 800);
+      ctx.fillText(starText(b), x + GRID.thumbW / 2, ty + GRID.thumbH - 3);
+    }
     ctx.textAlign = 'left';
+    if (i === focus) {
+      ctx.strokeStyle = '#ffc83d';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x - 2.5, ty - 2.5, GRID.thumbW + 5, GRID.thumbH + 5);
+    }
   });
 }
 
@@ -118,17 +126,17 @@ function drawPreview(ctx, twin, best, pictureScale) {
   fitText(ctx, `${twin.differences.length} changes · water rises a rung every ${tide.rungSeconds} s`, x + 16, ty, w - 32, 17, 800);
   ty += 12;
   let kx = x + 16;
-  for (const kind of tide.kinds) {
-    const isNew = tide.newKinds.includes(kind) && tide.inCoast > 1;
-    const label = isNew ? `NEW ${KIND_LABELS[kind]}` : KIND_LABELS[kind];
+  const fresh = tide.inCoast > 1 ? tide.newKinds : [];
+  const labels = [...fresh.map((k) => `NEW ${KIND_LABELS[k]}`), `${tide.kinds.length} OF ${CHANGE_KINDS.length} KINDS IN PLAY`];
+  labels.forEach((label, i) => {
     font(ctx, 11, 800);
     const pw = ctx.measureText(label).width + 20;
     if (kx + pw > x + w - 12) {
       kx = x + 16;
       ty += 25;
     }
-    kx += pill(ctx, label, kx, ty, 21, isNew ? '#ffc83d' : 'rgba(18,58,79,0.12)', '#123a4f', 11, 800) + 5;
-  }
+    kx += pill(ctx, label, kx, ty, 21, i < fresh.length ? '#ffc83d' : 'rgba(18,58,79,0.12)', '#123a4f', 11, 800) + 5;
+  });
   const b = best[tide.id] ?? 0;
   ctx.fillStyle = '#9a6b00';
   font(ctx, 18, 800);
@@ -136,7 +144,7 @@ function drawPreview(ctx, twin, best, pictureScale) {
   pill(ctx, 'CLICK OR ENTER: PLAY', x + w - 186, y + h - 40, 28, '#1f8fb0', '#ffffff', 13);
 }
 
-// The change codex: all twelve kinds, grouped by the tide of each coast that first hides them.
+// The change codex: every kind, grouped by the tide of each coast that first hides them.
 function drawCodex(ctx, focusTide) {
   const x = 30;
   const y = 618;
@@ -151,23 +159,31 @@ function drawCodex(ctx, focusTide) {
   font(ctx, 18, 800);
   ctx.fillText(`CHANGE CODEX · ${CHANGE_KINDS.length} KINDS`, x + 18, y + 28);
   ctx.fillStyle = '#365066';
-  fitText(ctx, 'every coast starts with three kinds and adds three more as its tides get faster', x + 300, y + 27, w - 318, 14, 600);
-  const colW = (w - 36) / 4;
+  fitText(ctx, 'every coast starts with three kinds and adds three more every third tide', x + 300, y + 27, w - 318, 14, 600);
+  const colW = (w - 36) / Math.ceil(CHANGE_KINDS.length / 3);
   CHANGE_KINDS.forEach((kind, i) => {
     const col = Math.floor(i / 3);
     const cx = x + 18 + col * colW;
     const from = tideThatUnlocks(kind.id);
     if (i % 3 === 0) {
       ctx.fillStyle = '#9a2f1d';
-      font(ctx, 13, 800);
-      ctx.fillText(`FROM TIDE ${from} OF A COAST`, cx, y + 49);
+      font(ctx, 11, 800);
+      ctx.fillText(from === 1 ? 'FROM TIDE 1' : `FROM TIDE ${from}`, cx, y + 49);
     }
     const ry = y + 56 + (i % 3) * 35;
     const live = focusTide.kinds.includes(kind.id);
-    pill(ctx, kind.label, cx, ry, 20, live ? '#ffd23f' : 'rgba(18,58,79,0.10)', '#123a4f', 11, 800);
+    pill(ctx, kind.label, cx, ry, 19, live ? '#ffd23f' : 'rgba(18,58,79,0.10)', '#123a4f', 10, 800);
     ctx.fillStyle = '#1d2b3a';
-    fitText(ctx, kind.says, cx, ry + 32, colW - 10, 12, 600);
+    clipText(ctx, kind.says, cx, ry + 30, colW - 10);
   });
+}
+
+// One line of small print, cut at a word with an ellipsis when the column is too narrow for all of it.
+function clipText(ctx, text, x, y, maxW) {
+  font(ctx, 10, 600);
+  let t = text;
+  while (ctx.measureText(t).width > maxW && t.includes(' ')) t = `${t.slice(0, t.lastIndexOf(' '))}…`.replace(/ …$/, '…');
+  ctx.fillText(t, x, y);
 }
 
 // How the tide works, with the numbers the rules use.
@@ -201,7 +217,7 @@ export function drawCoastAtlas(ctx, twinAt, best, focus, pictureScale) {
   ctx.fillStyle = '#9a2f1d';
   fitText(ctx, 'Spot what changed between two paintings before the tide comes in: every change the water covers is lost.', 380, 44, 870, 19, 700);
   ctx.fillStyle = '#123a4f';
-  fitText(ctx, 'Pick a tide. Each coast starts gentle and ends fast, and each quarter of a coast hides new kinds of change.', 380, 74, 870, 16, 600);
+  fitText(ctx, 'Pick a tide. Each coast starts gentle and ends fast, and every third tide hides new kinds of change.', 380, 74, 870, 16, 600);
   drawScope(ctx);
   COASTS.forEach((coast, row) => drawCoastRow(ctx, coast, row, twinAt, best, focus, pictureScale));
   drawPreview(ctx, twinAt(focus), best, pictureScale);

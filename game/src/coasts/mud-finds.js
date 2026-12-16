@@ -25,6 +25,6 @@ export function postWithBuoy(rng) {
 
 export function withPostBuoys(props) {
   return props.flatMap((p) => (p.kind === 'mooringPost' && p.buoyColor
-    ? [p, { kind: 'buoy', id: `${p.id}Buoy`, label: 'the buoy on the post', x: p.x - 4, y: 376, w: 26, h: 26, color: p.buoyColor }]
+    ? [p, { kind: 'buoy', id: `${p.id}Buoy`, label: 'the buoy on the post', x: p.x - 4, y: 376, w: 26, h: 26, color: p.buoyColor, onPost: true }]
     : [p]));
 }

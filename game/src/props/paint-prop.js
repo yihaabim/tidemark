@@ -1,21 +1,93 @@
-// Paints one prop of a scene: looks up its drawer by kind and applies its flip and size change.
+// Paints one prop of a scene: looks up its drawer by kind and applies its tilt, flip and size change.
 // A prop's box is (x, y, w, h); a resized prop grows from the middle of its bottom edge.
 import { SKY_AND_SEA } from './sky-and-sea.js';
 import { STILT_VILLAGE } from './stilt-village.js';
 import { MUDFLAT_GEAR } from './mudflat-gear.js';
+import { HARBOUR_WORKS } from './harbour-works.js';
 
-const DRAWERS = { ...SKY_AND_SEA, ...STILT_VILLAGE, ...MUDFLAT_GEAR };
+const DRAWERS = { ...SKY_AND_SEA, ...STILT_VILLAGE, ...MUDFLAT_GEAR, ...HARBOUR_WORKS };
+
+// Backdrop kinds and thin line work are painted bare; every other prop gets a hand-inked outline.
+const BARE = new Set(['skyline', 'sky', 'sun', 'gull', 'hills', 'sea', 'sailboatFar', 'mudflat', 'puddle', 'pebble', 'seaweed', 'bunting', 'net']);
+const INK = 'rgba(42,30,34,0.82)';
+const INK_WIDTH = 1.6;
+const scratch = { art: null, ink: null };
+
+function canvasFor(key, w, h) {
+  let c = scratch[key];
+  if (!c) c = scratch[key] = document.createElement('canvas');
+  if (c.width < w || c.height < h) {
+    c.width = Math.max(c.width, w);
+    c.height = Math.max(c.height, h);
+  }
+  return c;
+}
+
+function drawPlaced(ctx, prop, layer = 'all') {
+  const s = prop.scale ?? 1;
+  ctx.translate(prop.x + prop.w / 2, prop.y + prop.h);
+  if (prop.tilt) ctx.rotate(prop.tilt);
+  ctx.scale(prop.flip ? -s : s, s);
+  ctx.translate(-prop.w / 2, -prop.h);
+  const draw = DRAWERS[prop.kind];
+  if (draw.glow && layer !== 'paint') draw.glow(ctx, prop, prop.w, prop.h);
+  if (layer !== 'glow') draw(ctx, prop, prop.w, prop.h);
+}
+
+// Paints the prop off-screen, stamps its silhouette in ink a little way out on every side, then lays the
+// prop over it: one outline that follows every drawer's shapes, at whatever size the picture is painted.
+function paintInked(ctx, prop) {
+  const m = ctx.getTransform();
+  const k = Math.hypot(m.a, m.b);
+  const s = prop.scale ?? 1;
+  const pad = Math.max(28, Math.max(prop.w, prop.h) * s * 0.35);
+  const bx = prop.x + prop.w / 2 - (prop.w * s) / 2 - pad;
+  const by = prop.y + prop.h - prop.h * s - pad;
+  const pw = Math.ceil((prop.w * s + pad * 2) * k);
+  const ph = Math.ceil((prop.h * s + pad * 2) * k);
+  const art = canvasFor('art', pw, ph);
+  const a = art.getContext('2d');
+  a.setTransform(1, 0, 0, 1, 0, 0);
+  a.clearRect(0, 0, pw, ph);
+  a.setTransform(k, 0, 0, k, -bx * k, -by * k);
+  drawPlaced(a, prop, 'paint');
+  const ink = canvasFor('ink', pw, ph);
+  const n = ink.getContext('2d');
+  n.setTransform(1, 0, 0, 1, 0, 0);
+  n.globalCompositeOperation = 'source-over';
+  n.clearRect(0, 0, pw, ph);
+  n.drawImage(art, 0, 0, pw, ph, 0, 0, pw, ph);
+  n.globalCompositeOperation = 'source-in';
+  n.fillStyle = INK;
+  n.fillRect(0, 0, pw, ph);
+  n.globalCompositeOperation = 'source-over';
+  const r = Math.max(0.6, INK_WIDTH * k);
+  const ox = m.e + bx * k;
+  const oy = m.f + by * k;
+  if (DRAWERS[prop.kind].glow) {
+    ctx.save();
+    drawPlaced(ctx, prop, 'glow');
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < 8; i++) {
+    const t = (i * Math.PI) / 4;
+    ctx.drawImage(ink, 0, 0, pw, ph, ox + Math.cos(t) * r, oy + Math.sin(t) * r, pw, ph);
+  }
+  ctx.drawImage(art, 0, 0, pw, ph, ox, oy, pw, ph);
+  ctx.restore();
+}
 
 export function paintProp(ctx, prop) {
   if (prop.hidden) return;
-  const draw = DRAWERS[prop.kind];
-  if (!draw) throw new Error(`no drawer for prop kind ${prop.kind}`);
-  const s = prop.scale ?? 1;
+  if (!DRAWERS[prop.kind]) throw new Error(`no drawer for prop kind ${prop.kind}`);
+  if (!BARE.has(prop.kind) && typeof document !== 'undefined') {
+    paintInked(ctx, prop);
+    return;
+  }
   ctx.save();
-  ctx.translate(prop.x + prop.w / 2, prop.y + prop.h);
-  ctx.scale(prop.flip ? -s : s, s);
-  ctx.translate(-prop.w / 2, -prop.h);
-  draw(ctx, prop, prop.w, prop.h);
+  drawPlaced(ctx, prop);
   ctx.restore();
 }
 

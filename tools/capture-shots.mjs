@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = resolve('game');
 const outDir = process.argv[2] ?? 'shots-raw';
-const SHOTS = [['1-cover-boatyard-hunt', 'hunt'], ['2-coast-atlas', 'table'], ['3-salt-racks-push-back', 'pushback'], ['4-tide-report', 'report']];
+const SHOTS = [['1-cover-lighthouse-hunt', 'hunt'], ['2-coast-atlas', 'table'], ['3-ferry-slip-push-back', 'pushback'], ['4-tide-report', 'report']];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 
 const server = createServer((req, res) => {

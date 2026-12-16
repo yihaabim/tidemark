@@ -8,23 +8,23 @@ const STEP = 0.05;
 
 // Each 'find' names a change by its place in the tide's plan (0 = the first change the planner chose).
 export const SHOT_SCRIPTS = {
-  // Cover: tide 22, the boatyard with all twelve kinds in play, mid-hunt, a flare burning, the mud going under.
+  // Cover: tide 142 at Lighthouse Point, all eighteen kinds in play, mid-hunt, a flare burning, the mud going under.
   hunt: {
-    tide: 22,
+    tide: 142,
     cursor: { x: 356, y: 300 },
-    steps: [[2, 'find', 0], [4, 'find', 1], [6, 'miss', 190, 150], [8.5, 'find', 2], [11, 'find', 8], [13.5, 'find', 9], [18.6, 'flare'], [19.8, 'find', 6], [20.4, 'end']],
+    steps: [[2, 'find', 0], [4, 'find', 3], [6, 'miss', 190, 150], [8.5, 'find', 9], [11, 'find', 2], [13.5, 'find', 12], [18.6, 'flare'], [19.8, 'find', 6], [20.4, 'end']],
   },
-  // The salt racks, the moment three finds in a row push the water back.
+  // The ferry slip, the moment three finds in a row push the water back.
   pushback: {
-    tide: 34,
+    tide: 104,
     cursor: { x: 372, y: 430 },
-    steps: [[1, 'find', 6], [2.5, 'find', 7], [4.5, 'miss', 120, 60], [7, 'find', 9], [10, 'find', 1], [14, 'find', 0], [14.6, 'end']],
+    steps: [[1, 'find', 2], [2.5, 'find', 11], [4.5, 'miss', 120, 60], [7, 'find', 10], [10, 'find', 8], [14, 'find', 0], [14.6, 'end']],
   },
-  // The stilt market's tide 11 played to its end, for the tide report.
+  // The oyster beds' tide 80 played to its end, for the tide report.
   report: {
-    tide: 11,
+    tide: 80,
     cursor: null,
-    steps: [[3, 'find', 4], [6, 'find', 5], [9, 'find', 6], [12, 'find', 7], [15, 'find', 8], [18, 'miss', 300, 80], [22, 'find', 10], [26, 'miss', 520, 230], [30, 'find', 12], [34, 'find', 11], [53.5, 'end']],
+    steps: [[3, 'find', 0], [6, 'find', 1], [9, 'find', 2], [12, 'find', 5], [15, 'find', 6], [18, 'miss', 300, 80], [22, 'find', 7], [26, 'miss', 520, 230], [30, 'find', 4], [34, 'find', 9], [38, 'find', 3], [41, 'find', 8], [41.5, 'end']],
   },
 };
 

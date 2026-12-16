@@ -165,4 +165,73 @@ function starfish(ctx, p, w, h) {
   }
 }
 
-export const SKY_AND_SEA = { sky, sun, cloud, gull, kite, hills, sea, sailboatFar, mudflat, puddle, pebble, shell, seaweed, starfish };
+
+// Each coast's own skyline across the water, painted in the haze of the far hills: what tells one coast
+// from another at a glance. Never changed between the two pictures.
+const SKYLINES = {
+  'stilt-market'(ctx, w, base, ink) {
+    for (const [x, r] of [[0.12, 30], [0.83, 22]]) {
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.ellipse(x * w, base, r, 7, 0, Math.PI, 0);
+      ctx.fill();
+      line(ctx, x * w, base - 5, x * w + 3, base - 26, ink, 2);
+      for (let k = -2; k <= 2; k++) line(ctx, x * w + 3, base - 26, x * w + 3 + k * 6, base - 23 + Math.abs(k) * 3, ink, 2);
+    }
+  },
+  boatyard(ctx, w, base, ink) {
+    for (const x of [0.08, 0.78]) {
+      line(ctx, x * w, base, x * w, base - 46, ink, 3);
+      line(ctx, x * w - 8, base - 44, x * w + 40, base - 44, ink, 3);
+      line(ctx, x * w + 34, base - 44, x * w + 34, base - 24, ink, 1);
+    }
+    fillPoly(ctx, [w * 0.84, base, w * 0.98, base, w * 0.96, base - 9, w * 0.86, base - 9], ink);
+  },
+  'salt-racks'(ctx, w, base, ink) {
+    const x = w * 0.86;
+    fillPoly(ctx, [x - 8, base, x + 8, base, x + 5, base - 30, x - 5, base - 30], ink);
+    for (let a = 0; a < 4; a++) {
+      const t = a * (Math.PI / 2) + 0.4;
+      line(ctx, x, base - 30, x + Math.cos(t) * 22, base - 30 + Math.sin(t) * 22, ink, 3);
+    }
+  },
+  'lantern-pier'(ctx, w, base, ink) {
+    line(ctx, w * 0.55, base - 6, w, base - 6, ink, 3);
+    for (let x = w * 0.58; x < w; x += 26) {
+      line(ctx, x, base, x, base - 6, ink, 2);
+      line(ctx, x, base - 6, x, base - 20, ink, 1.5);
+      fillCircle(ctx, x, base - 21, 2.5, '#ffd36a');
+    }
+  },
+  'oyster-beds'(ctx, w, base, ink) {
+    for (let row = 0; row < 2; row++) {
+      for (let x = 10 + row * 7; x < w; x += 15 + row * 4) if ((x * 7) % 5 > 1) line(ctx, x, base + row * 4, x, base - 10 + row * 4, ink, 1.5);
+    }
+  },
+  'ferry-slip'(ctx, w, base, ink) {
+    let x = w * 0.58;
+    for (const [bw, bh] of [[18, 14], [14, 20], [22, 12], [16, 17], [20, 15]]) {
+      fillPoly(ctx, [x, base, x, base - bh, x + bw / 2, base - bh - 7, x + bw, base - bh, x + bw, base], ink);
+      x += bw + 2;
+    }
+    fillPoly(ctx, [x + 2, base, x + 2, base - 22, x + 7, base - 40, x + 12, base - 22, x + 12, base], ink);
+  },
+  'smokehouse-row'(ctx, w, base, ink) {
+    for (const [x, h] of [[0.06, 40], [0.11, 30], [0.9, 36]]) {
+      ctx.fillStyle = ink;
+      ctx.fillRect(x * w, base - h, 8, h);
+      for (let i = 0; i < 3; i++) fillCircle(ctx, x * w + 6 + i * 7, base - h - 6 - i * 7, 4 + i * 2, 'rgba(235,235,235,0.45)');
+    }
+  },
+  'lighthouse-point'(ctx, w, base, ink) {
+    fillPoly(ctx, [w * 0.62, base, w * 0.7, base - 22, w * 0.8, base - 30, w * 0.92, base - 26, w, base - 34, w, base], ink);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (const x of [0.66, 0.75, 0.88]) ctx.fillRect(x * w, base - 3, 14, 2);
+  },
+};
+
+function skyline(ctx, p, w, h) {
+  SKYLINES[p.coast]?.(ctx, w, h, p.color);
+}
+
+export const SKY_AND_SEA = { skyline, sky, sun, cloud, gull, kite, hills, sea, sailboatFar, mudflat, puddle, pebble, shell, seaweed, starfish };
